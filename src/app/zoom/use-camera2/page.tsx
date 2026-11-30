@@ -1,7 +1,7 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation'
-import { observer } from "mobx-react-lite";
+import { observer } from 'mobx-react-lite';
 import { isMobileDevice } from '@/utils/utils';
 import styles from "./use_camera.module.css";
 import { useCamera } from '@/components/hooks/useCamera';
@@ -9,18 +9,19 @@ import { useMobxStore } from '@/store/mobx/useMobxStore';
 import Loading from '@/components/loading';
 
 
-const UseCamera = () => {
+
+const UseCamera2 = () => {
   const router = useRouter();
   const { mediapipeStore } = useMobxStore();
   const [liveness, setLiveness] = useState('Checking...');
   const [videoAndCanvasElementLoaded, setVideoAndCanvasElementLoaded] = useState(false); // for iphone
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
-  
+
   // Custom frame processor: Convert video frame to Grayscale
   const handleFrame = useCallback((ctx: CanvasRenderingContext2D, video: HTMLVideoElement, canvas: HTMLCanvasElement) => {
-    const results = mediapipeStore.faceLandmarker?.detectForVideo(video, performance.now());
+    const results = mediapipeStore.faceLandmarker!.detectForVideo(video, performance.now());
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (results && results.faceLandmarks.length > 0) {
+    if (results.faceLandmarks.length > 0) {
       // --- ANTI-SPOOFING LOGIC ---
       // Analyze depth: Real faces have variance in z-axis, 2D photos do not.
       const landmarks = results.faceLandmarks[0]; //478 points
@@ -44,12 +45,10 @@ const UseCamera = () => {
     facingMode: "user",
     onFrame: handleFrame,
   });
-
   useEffect(() => {
     console.log(`>>>>>>>>>>>> init. videoElementLoaded: ${videoAndCanvasElementLoaded}, videoRef set:${!!videoRef.current}, canvasRef set:${!!canvasRef.current}`);
     if (!videoAndCanvasElementLoaded && !videoRef.current&& !canvasRef.current) { return;}
     const initFaceDetectorAndStartCamera = async () => {
-      
       await mediapipeStore.loadMediapipe();
       await startCamera();
     };
@@ -70,7 +69,6 @@ const UseCamera = () => {
         setVideoAndCanvasElementLoaded(() => !!videoRef.current && !!canvasRef.current);
     }
   }, [])
-
   const handleLoadedMetadata = () => {    
     const video = videoRef.current;
     const canvas = canvasRef.current;
@@ -90,48 +88,50 @@ const UseCamera = () => {
 
   const handleNavToNext = () => {
     stopCamera();
-    router.push("/adjustable/use-camera2");
+    router.push("/zoom");
   }; 
 
 return (
-     mediapipeStore.isLoading() ? (
+    mediapipeStore.isLoading() ? (
       <Loading />
-     ) : (
-      <div className={styles.wrapper}>
-        {/* {error && <p className={styles.error}>{error}</p>} */}
-          <h1 className="text-2xl mb-4">Photo capture with Mediapipe</h1>
-          {/* eslint-disable-next-line react-hooks/refs */}
-          <h2 className={`mt-4 text-lg ${liveness.includes('✅') ? 'text-green-500' : 'text-red-500'}`}> {liveness} - Mediapipe model loading time: {mediapipeStore.timeToLoadMediaPipe}</h2>
-          <div className={styles.controls}>
-            <button type="button" onClick={handleNavToNext} className={styles.button}>
-              Next
-            </button>
-          </div>
-          <div className={styles.mediaContainer}>
-              <video 
-                ref={videoRefCallback} 
-                onLoadedMetadata={handleLoadedMetadata}
-                autoPlay
-                playsInline 
-                muted 
-                onPlay={() => {}} 
-                className={styles.video}/>
-              <canvas ref={canvasRefCallback} className={styles.canvas} />
-              {/* Centered Oval Guide Overlay */}
-              <div className={styles.overlay}>
-                <div className={styles.ovalGuide} style={{
-                    width: `${dimensions.width}px`,
-                    height: `${dimensions.height}px`,
-                  }}  
-                />
-                <p className={styles.instructionText}>
-                  {/* eslint-disable-next-line react-hooks/refs */}
-                  Position your face inside the oval {videoRef.current?.videoHeight}/{videoRef.current?.videoWidth}
-                </p>
-              </div>
-          </div>
+    ) : (
+     <div className={styles.wrapper}>
+       {/* {error && <p className={styles.error}>{error}</p>} */}
+        <h1 className="text-2xl mb-4">Photo capture with Mediapipe</h1>
+        
+        {/* eslint-disable-next-line react-hooks/refs */}
+        <h2 className={`mt-4 text-lg ${liveness.includes('✅') ? 'text-green-500' : 'text-red-500'}`}> {liveness} - Mediapipe model loading time: {mediapipeStore.timeToLoadMediaPipe}</h2>
+        <div className={styles.controls}>
+          <button type="button" onClick={handleNavToNext} className={styles.button}>
+            Restart
+          </button>
         </div>
-      )
+        <div className={styles.mediaContainer}>
+            <video 
+              ref={videoRefCallback} 
+              onLoadedMetadata={handleLoadedMetadata}
+              autoPlay
+              playsInline 
+              muted 
+              onPlay={() => {}} 
+              className={styles.video}/>
+            <canvas ref={canvasRefCallback} className={styles.canvas} />
+            {/* Centered Oval Guide Overlay */}
+            <div className={styles.overlay}>
+              <div className={styles.ovalGuide} style={{
+                  width: `${dimensions.width}px`,
+                  height: `${dimensions.height}px`,
+                }}  
+              />
+              <p className={styles.instructionText}>
+                {/* eslint-disable-next-line react-hooks/refs */}
+                Position your face inside the oval {videoRef.current?.videoHeight}/{videoRef.current?.videoWidth}
+              </p>
+            </div>
+        </div>
+      </div>
+    )
   );
 };
-export default observer(UseCamera);
+
+export default observer(UseCamera2);

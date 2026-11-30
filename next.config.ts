@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: false,
-  allowedDevOrigins: ['192.168.40.225'],
+  allowedDevOrigins: ['192.168.40.115'],
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,

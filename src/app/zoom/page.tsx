@@ -20,7 +20,7 @@ const CameraPermission = () => {
       console.log(">>>>> Checked camera status,", statusOK)
       if (statusOK) {
           console.log(">>>>>>>>> Will nav to azure liveness");
-          router.push("/adjustable/photo-capture7")
+          router.push("/zoom/use-camera")
       }
     };
 

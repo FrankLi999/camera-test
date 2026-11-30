@@ -15,6 +15,11 @@ const CameraPermission = () => {
         }
     };
 
+    const handleZoomTest = () => {
+       window.location.href = "/zoom";
+    }
+    
+
     const handleMobxTest = () => {
        window.location.href = "/mobx";
     }
@@ -33,6 +38,10 @@ const CameraPermission = () => {
         
         <button onClick={handleUseCamera} className={styles.nextButton}>
           Check camera permission and use camera
+        </button>
+
+        <button style={{marginTop: "6px"}} onClick={handleZoomTest} className={styles.nextButton}>
+          Test with mobx store with zomm 
         </button>
 
         <button style={{marginTop: "6px"}} onClick={handleMobxTest} className={styles.nextButton}>
