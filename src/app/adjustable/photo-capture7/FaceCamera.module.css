@@ -1,0 +1,135 @@
+.container {
+  position: relative;
+  width: 100vw;
+  height: 100dvh; /* Dynamic viewport height handles mobile browser bars */
+  background-color: #000;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.videoWrapper {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s ease-out;
+}
+
+.video {
+  /* Ensures video covers screen cleanly while keeping aspect ratio */
+  min-width: 100%;
+  min-height: 100%;
+  object-fit: cover;
+  /* Mirror front-facing camera */
+  transform: scaleX(-1);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none; /* Let clicks pass through */
+}
+
+/* The Face Frame (Rectangle with rounded corners; change border-radius to 50% for an oval/circle) */
+.faceCutout {
+  width: 260px;
+  height: 340px;
+  border: 3px solid #ffffff;
+  border-radius: 32px; /* Use 50% if you prefer a strict oval/circle */
+  /* Massive box-shadow hides the rest of the camera feed */
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.85);
+}
+
+.instruction {
+  color: #ffffff;
+  margin-top: 20px;
+  font-size: 16px;
+  font-weight: 500;
+  z-index: 2;
+  text-align: center;
+}
+
+.controls {
+  position: absolute;
+  bottom: 30px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  z-index: 10;
+}
+
+.zoomControl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+.captureBtn,
+.retakeBtn {
+  padding: 14px 32px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #000;
+  background-color: #fff;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.captureBtn:active,
+.retakeBtn:active {
+  transform: scale(0.96);
+}
+
+.previewContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  z-index: 10;
+}
+
+.previewImage {
+  width: 260px;
+  height: 340px;
+  object-fit: cover;
+  border-radius: 32px;
+  border: 3px solid #fff;
+}
+
+.error {
+  position: absolute;
+  top: 20px;
+  background: #ff4d4f;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  z-index: 20;
+}
+
+/* Responsive adjustments for smaller mobile screens */
+@media (max-width: 480px) {
+  .faceCutout,
+  .previewImage {
+    width: 220px;
+    height: 290px;
+  }
+}

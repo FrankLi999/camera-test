@@ -13,7 +13,7 @@ export interface CameraPermissionResult {
 }
 
 export const useCameraStatus = (): CameraPermissionResult => {
-
+    
     const [cameraStatus, setCameraStatus] = useState<CameraDeviceStatus>({
         status: undefined,
         errorMsg: undefined,
