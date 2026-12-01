@@ -98,25 +98,23 @@
   z-index: 10; /* Higher than video and canvas */
 }
 
-
 .ovalGuide1 {
   /* Responsive sizing for both mobile portrait and desktop landscape */
   width: clamp(220px, 55vw, 320px);
   height: clamp(300px, 42vh, 440px);
   border-radius: 50%;
   border: 3px dashed #ffffff;
-  
+
   /* Creates the dark backdrop around the oval*/
   box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
-} 
-
+}
 
 .ovalGuide {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  border-radius: 50%;  /* Turns a rectangle of dynamic width/height into a true ellipse*/
+  border-radius: 50%; /* Turns a rectangle of dynamic width/height into a true ellipse*/
   border: 3px dashed #ffffff;
   /* border: 3px dashed #00ff88; */
   /* Dims the area outside the oval so the user focuses on the center */
@@ -138,13 +136,11 @@
   border-radius: 20px;
 }
 
-
 /* Mobile Layout: Vertical Orientation */
 @media (max-width: 768px) {
   .wrapper {
     padding: 0;
     justify-content: space-between;
-    
   }
 
   .mediaContainer {
@@ -167,7 +163,6 @@
     background-color: #111;
     box-sizing: border-box;
   }
-
 
   .video,
   .canvas {

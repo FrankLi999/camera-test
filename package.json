@@ -6,6 +6,8 @@
     "dev-sec": "next dev --experimental-https",
     "dev": "next dev",
     "build": "next build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "start": "next start",
     "lint": "eslint"
   },
@@ -26,6 +28,8 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.10.1",
     "typescript": "^5"
   }
 }

@@ -1,27 +1,27 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import { ChangeEvent, useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
+import Image from 'next/image';
+import { ChangeEvent, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
 
 // Result View static assets
-const checkmarkCircleIcon = "CheckmarkCircle.png";
-const heartPulseIcon = "HeartPulse.png";
-const personIcon = "Person.png";
+const checkmarkCircleIcon = 'CheckmarkCircle.png';
+const heartPulseIcon = 'HeartPulse.png';
+const personIcon = 'Person.png';
 
-const FaceLivenessDetectorComponent = dynamic(() => import("@/face/face"), {
+const FaceLivenessDetectorComponent = dynamic(() => import('@/face/face'), {
   ssr: false,
 });
 
-type LivenessOperationMode = "Passive" | "PassiveActive";
+type LivenessOperationMode = 'Passive' | 'PassiveActive';
 type LivenessDetectorState = 'Initial' | 'LivenessDetector' | 'Result' | 'Retry';
 
 const buttonStyle =
-  "relative text-white bg-[#036ac4] hover:bg-[#0473ce] flex grow-1 px-2.5 py-1.5 rounded-md text-sm md:text-[1.1rem]";
+  'relative text-white bg-[#036ac4] hover:bg-[#0473ce] flex grow-1 px-2.5 py-1.5 rounded-md text-sm md:text-[1.1rem]';
 
-const imageButtonStyle = 
-  "relative text-white bg-[#838383] hover:bg-[#9A9A9A] flex grow-1 px-2.5 py-1.5 rounded-md text-sm md:text-[1.1rem] cursor-pointer"
+const imageButtonStyle =
+  'relative text-white bg-[#838383] hover:bg-[#9A9A9A] flex grow-1 px-2.5 py-1.5 rounded-md text-sm md:text-[1.1rem] cursor-pointer';
 
 // These components are separated from the original page.tsx because
 // Next.js App Directory separately renders static and interactive components as server and client components.
@@ -29,16 +29,14 @@ const imageButtonStyle =
 export default function FaceLivenessDetectorSampleClient() {
   const router = useRouter();
   const [verifyImage, setVerifyImage] = useState<File>();
-  const [errorMessage, setErrorMessage] = useState<string>("");
-  const [livenessOperationMode, setLivenessOperationMode] =
-    useState<LivenessOperationMode>("PassiveActive");
-  const [livenessDetectorState, setLivenessDetectorState] = useState<LivenessDetectorState>("LivenessDetector");
-  const [isDetectLivenessWithVerify, setIsDetectLivenessWithVerify] =
-    useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string>('');
+  const [livenessOperationMode, setLivenessOperationMode] = useState<LivenessOperationMode>('PassiveActive');
+  const [livenessDetectorState, setLivenessDetectorState] = useState<LivenessDetectorState>('LivenessDetector');
+  const [isDetectLivenessWithVerify, setIsDetectLivenessWithVerify] = useState<boolean>(false);
   const [livenessIcon, setLivenessIcon] = useState<string>(checkmarkCircleIcon);
-  const [livenessText, setLivenessText] = useState<string>("Real Person");
+  const [livenessText, setLivenessText] = useState<string>('Real Person');
   const [recognitionIcon, setRecognitionIcon] = useState<string>(checkmarkCircleIcon);
-  const [recognitionText, setRecognitionText] = useState<string>("Same Person");
+  const [recognitionText, setRecognitionText] = useState<string>('Same Person');
 
   function handleFile(e: ChangeEvent<HTMLInputElement>) {
     if (e.target.files) {
@@ -50,38 +48,37 @@ export default function FaceLivenessDetectorSampleClient() {
 
   function initFaceLivenessDetector(livenessOperation: LivenessOperationMode) {
     setLivenessOperationMode(livenessOperation);
-    setLivenessDetectorState("LivenessDetector"); 
+    setLivenessDetectorState('LivenessDetector');
   }
 
   function continueFaceLivenessDetector() {
-    console.log(">>>>>>>>> azure liveness result view, nav to /mobx/use-camera");
-    router.push("/mobx/use-camera");
-    setLivenessDetectorState("LivenessDetector");
+    console.log('>>>>>>>>> azure liveness result view, nav to /mobx/use-camera');
+    router.push('/mobx/use-camera');
+    setLivenessDetectorState('LivenessDetector');
     setVerifyImage(undefined);
-    
   }
 
   function displayResult(isDetectLivenessWithVerify: boolean) {
     setIsDetectLivenessWithVerify(isDetectLivenessWithVerify);
-    setLivenessDetectorState("Result");
+    setLivenessDetectorState('Result');
   }
 
   function fetchFailureCallback(error: string) {
-    console.log(">>>>>>>>>>>> fetchFailureCallback:", error);
+    console.log('>>>>>>>>>>>> fetchFailureCallback:', error);
     setErrorMessage(error);
-    setLivenessDetectorState("Retry");
+    setLivenessDetectorState('Retry');
   }
 
   return (
     <>
-      {livenessDetectorState === "Initial" && (
+      {livenessDetectorState === 'Initial' && (
         <InitialView
           verifyImage={verifyImage}
           handleFile={handleFile}
           initFaceLivenessDetector={initFaceLivenessDetector}
         />
       )}
-      {livenessDetectorState === "LivenessDetector" && (
+      {livenessDetectorState === 'LivenessDetector' && (
         <FaceLivenessDetectorComponent
           livenessOperationMode={livenessOperationMode}
           file={verifyImage}
@@ -93,7 +90,7 @@ export default function FaceLivenessDetectorSampleClient() {
           setRecognitionText={setRecognitionText}
         />
       )}
-      {livenessDetectorState === "Result" && (
+      {livenessDetectorState === 'Result' && (
         <ResultView
           livenessIcon={livenessIcon}
           livenessText={livenessText}
@@ -104,11 +101,8 @@ export default function FaceLivenessDetectorSampleClient() {
         />
       )}
       {/* Retry (in cases of failure) for token retrieval */}
-      {livenessDetectorState === "Retry" && (
-        <RetryView
-          errorMessage={errorMessage}
-          retryFunction={continueFaceLivenessDetector}
-        />
+      {livenessDetectorState === 'Retry' && (
+        <RetryView errorMessage={errorMessage} retryFunction={continueFaceLivenessDetector} />
       )}
     </>
   );
@@ -120,11 +114,7 @@ type InitialViewProps = {
   handleFile: (e: ChangeEvent<HTMLInputElement>) => void;
   initFaceLivenessDetector: (s: LivenessOperationMode) => void;
 };
-const InitialView = ({
-  verifyImage,
-  handleFile,
-  initFaceLivenessDetector,
-}: InitialViewProps) => {
+const InitialView = ({ verifyImage, handleFile, initFaceLivenessDetector }: InitialViewProps) => {
   return (
     <>
       <iframe
@@ -136,18 +126,10 @@ const InitialView = ({
       ></iframe>
       <div className="flex-[0_1_20vh] flex gap-y-4 md:flex-row flex-col justify-center mb-[2vh] pb-[2vh] items-center min-h-fit text-2xl md:gap-y-0 md:gap-x-4 max-sm:text-base">
         {/* Upload component for verifying person with detectLivenessWithVerify */}
-        <label
-          className={imageButtonStyle}
-        >
-          <input
-          onChange={handleFile}
-          type="file"
-          accept="image/*"
-          id="useVerifyImageFileInput"
-          className="hidden"
-        />
+        <label className={imageButtonStyle}>
+          <input onChange={handleFile} type="file" accept="image/*" id="useVerifyImageFileInput" className="hidden" />
           Select Verify Image
-        </label>        
+        </label>
       </div>
       {verifyImage && (
         <Image
@@ -159,18 +141,10 @@ const InitialView = ({
         />
       )}
       <div className="flex-[0_1_20vh] flex items-center flex-row gap-x-4 mb-[2vh] pb-[2vh] min-h-fit justify-center">
-      <button
-          type="button"
-          onClick={() => initFaceLivenessDetector("Passive")}
-          className={buttonStyle}
-        >
+        <button type="button" onClick={() => initFaceLivenessDetector('Passive')} className={buttonStyle}>
           Start Passive
         </button>
-        <button
-          type="button"
-          onClick={() => initFaceLivenessDetector("PassiveActive")}
-          className={buttonStyle}
-        >
+        <button type="button" onClick={() => initFaceLivenessDetector('PassiveActive')} className={buttonStyle}>
           Start PassiveActive
         </button>
       </div>
@@ -197,15 +171,14 @@ const ResultView = ({
 }: ResultViewProps) => {
   const router = useRouter();
   useEffect(() => {
-    
     if (continueFunction) {
-        console.log(">>>>>>>>> azure liveness result view, call continue function");
-        continueFunction();
+      console.log('>>>>>>>>> azure liveness result view, call continue function');
+      continueFunction();
     } else {
-        console.log(">>>>>>>>> azure liveness result view, nav to /mobx/use-camera");
-        router.push("/mobx/use-camera");
+      console.log('>>>>>>>>> azure liveness result view, nav to /mobx/use-camera');
+      router.push('/mobx/use-camera');
     }
-  }, [router, continueFunction])  
+  }, [router, continueFunction]);
   return (
     <div className="flex flex-col h-screen justify-start items-center py-24 gap-y-24 text-xl md:text-3xl">
       <div className="flex flex-col justify-start items-center gap-y-4">
@@ -219,18 +192,18 @@ const ResultView = ({
         </div>
 
         {isDetectLivenessWithVerify && (
-            <>
-              <div className="w-40 h-0 border border-transparent border-t-gray-500" />
-              <div className="flex flex-row items-center gap-x-2">
-                <img src={personIcon} alt="Verification Icon" />
-                <span>Verification</span>
-              </div>
-              <div className="flex flex-row items-center gap-x-2">
-                <img src={recognitionIcon} alt="Recognition Status Icon" />
-                <span>{recognitionText}</span>
-              </div>
-            </>
-          )}
+          <>
+            <div className="w-40 h-0 border border-transparent border-t-gray-500" />
+            <div className="flex flex-row items-center gap-x-2">
+              <img src={personIcon} alt="Verification Icon" />
+              <span>Verification</span>
+            </div>
+            <div className="flex flex-row items-center gap-x-2">
+              <img src={recognitionIcon} alt="Recognition Status Icon" />
+              <span>{recognitionText}</span>
+            </div>
+          </>
+        )}
       </div>
       {continueFunction !== undefined && (
         <div>

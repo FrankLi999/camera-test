@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { CAMERA_FACING_MODEL, getVideoConstraints } from "@/utils/utils";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { CAMERA_FACING_MODEL, getVideoConstraints } from '@/utils/utils';
+import { useEffect, useRef, useState, useCallback } from 'react';
 
 interface UseCameraOptions {
   facingMode?: CAMERA_FACING_MODEL;
   onFrame?: (ctx: CanvasRenderingContext2D, video: HTMLVideoElement, canvas: HTMLCanvasElement) => void;
 }
 
-export function useCamera({ facingMode = "user", onFrame }: UseCameraOptions = {}) {
+export function useCamera({ facingMode = 'user', onFrame }: UseCameraOptions = {}) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -45,7 +45,7 @@ export function useCamera({ facingMode = "user", onFrame }: UseCameraOptions = {
     const canvas = canvasRef.current;
 
     if (video && canvas && video.readyState === video.HAVE_ENOUGH_DATA) {
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
       if (ctx) {
         // Match canvas resolution to actual video feed dimensions
         if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
@@ -81,18 +81,18 @@ export function useCamera({ facingMode = "user", onFrame }: UseCameraOptions = {
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         // Required for mobile Safari/Chrome autoplay policies
-        videoRef.current.setAttribute("playsinline", "true");
+        videoRef.current.setAttribute('playsinline', 'true');
         try {
           await videoRef.current.play();
         } catch (err) {
-          console.log("videoRef.current.play error", err);
+          console.log('videoRef.current.play error', err);
         }
         setIsStreaming(true);
         animationFrameRef.current = requestAnimationFrame(processLoop);
       }
     } catch (err: any) {
-      console.error("Camera error:", err);
-      setError(err.message || "Failed to access camera");
+      console.error('Camera error:', err);
+      setError(err.message || 'Failed to access camera');
       stopCamera();
     }
   }, [facingMode, processLoop, stopCamera]);
@@ -105,10 +105,10 @@ export function useCamera({ facingMode = "user", onFrame }: UseCameraOptions = {
       }
     };
 
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       stopCamera();
     };
   }, [stopCamera]);

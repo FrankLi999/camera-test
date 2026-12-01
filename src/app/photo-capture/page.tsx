@@ -4,11 +4,11 @@ import React, { useRef, useState, useEffect, useCallback } from 'react';
 import styles from './FaceCamera.module.css';
 
 export default function FaceCamera7() {
-  const videoRef = useRef(null);
-  const canvasRef = useRef(null);
-  const cutoutRef = useRef(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const cutoutRef = useRef<HTMLDivElement>(null);
 
-  const [photo, setPhoto] = useState(null);
+  const [photo, setPhoto] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [zoom, setZoom] = useState(1); // Allows user to shrink/zoom out video if needed
 
@@ -38,9 +38,9 @@ export default function FaceCamera7() {
     startCamera();
     return () => {
       // Cleanup camera stream on unmount
-      if (videoRef.current && videoRef.current.srcObject) {
-        const tracks = videoRef.current.srcObject.getTracks();
-        tracks.forEach((track) => track.stop());
+      const srcObject = videoRef.current?.srcObject;
+      if (srcObject instanceof MediaStream) {
+        srcObject.getTracks().forEach((track) => track.stop());
       }
     };
   }, [startCamera]);
@@ -74,23 +74,13 @@ export default function FaceCamera7() {
     canvas.width = sourceWidth;
     canvas.height = sourceHeight;
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d')!;
 
     // Mirror the canvas output so the saved photo matches the preview
     ctx.translate(canvas.width, 0);
     ctx.scale(-1, 1);
 
-    ctx.drawImage(
-      video,
-      sourceX,
-      sourceY,
-      sourceWidth,
-      sourceHeight,
-      0,
-      0,
-      canvas.width,
-      canvas.height
-    );
+    ctx.drawImage(video, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, canvas.width, canvas.height);
 
     setPhoto(canvas.toDataURL('image/jpeg', 0.9));
   };
@@ -107,10 +97,7 @@ export default function FaceCamera7() {
       {!photo ? (
         <>
           {/* Wrapper allows scaling/shrinking the camera feed so the face fits */}
-          <div
-            className={styles.videoWrapper}
-            style={{ transform: `scale(${zoom})` }}
-          >
+          <div className={styles.videoWrapper} style={{ transform: `scale(${zoom})` }}>
             <video
               ref={videoRef}
               autoPlay

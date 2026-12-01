@@ -1,7 +1,6 @@
-import { loadGoogleMediapipe, MediapipeModelStatus } from "@/utils/utils";
-import { FaceLandmarker, HandLandmarker } from "@mediapipe/tasks-vision";
-import { create } from "zustand";
-
+import { loadGoogleMediapipe, MediapipeModelStatus } from '@/utils/utils';
+import { FaceLandmarker, HandLandmarker } from '@mediapipe/tasks-vision';
+import { create } from 'zustand';
 
 interface ZustandMediapipeState {
   mediapipeStatus: MediapipeModelStatus;
@@ -12,23 +11,27 @@ interface ZustandMediapipeState {
 }
 
 export const useZustandMediapipeStore = create<ZustandMediapipeState>((set, get) => ({
-  mediapipeStatus: "not_loaded",
+  mediapipeStatus: 'not_loaded',
   faceLandmarker: null,
   handLandmarker: null,
   durationToLoadModel: 0,
   loadMediapipe: async () => {
-    console.log("======= zustand load mediapipe.", get().mediapipeStatus)
+    console.log('======= zustand load mediapipe.', get().mediapipeStatus);
     if (get().mediapipeStatus !== 'not_loaded') return;
-    set({ mediapipeStatus: "loading" }); 
+    set({ mediapipeStatus: 'loading' });
 
     try {
-        const {faceLandmarker, handLandmarker, elapsed} = await loadGoogleMediapipe();
-        set({ mediapipeStatus: "ready", durationToLoadModel: elapsed, faceLandmarker: faceLandmarker, handLandmarker: handLandmarker });
-        console.log("======= zustand load mediapipe. Loaded Mediapipe")         
+      const { faceLandmarker, handLandmarker, elapsed } = await loadGoogleMediapipe();
+      set({
+        mediapipeStatus: 'ready',
+        durationToLoadModel: elapsed,
+        faceLandmarker: faceLandmarker,
+        handLandmarker: handLandmarker,
+      });
+      console.log('======= zustand load mediapipe. Loaded Mediapipe');
     } catch (err) {
-        set({ mediapipeStatus: "error"}); 
-        console.log("======= zustand load mediapipe. Failed to Load Mediapipe.", err)         
+      set({ mediapipeStatus: 'error' });
+      console.log('======= zustand load mediapipe. Failed to Load Mediapipe.', err);
     }
   },
 }));
-

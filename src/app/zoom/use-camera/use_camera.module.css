@@ -117,7 +117,6 @@
   border-radius: 32px; /* Use 50% if you prefer a strict oval/circle */
   /* Massive box-shadow hides the rest of the camera feed */
   box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.85);
-
 }
 
 .instruction {
@@ -176,13 +175,11 @@
   border-radius: 20px;
 } */
 
-
 /* Mobile Layout: Vertical Orientation */
 @media (max-width: 768px) {
   .wrapper {
     padding: 0;
     justify-content: space-between;
-    
   }
 
   .mediaContainer {
@@ -205,7 +202,6 @@
     background-color: #111;
     box-sizing: border-box;
   }
-
 
   .video,
   .canvas {

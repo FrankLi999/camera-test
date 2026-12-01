@@ -21,7 +21,6 @@
   position: relative;
 }
 
-
 .feedback .item img {
   width: var(--height);
   height: var(--height);
@@ -31,7 +30,7 @@
   line-height: var(--height);
   padding: 0 10px;
   display: inline-block;
-  font-size: 1.5rem
+  font-size: 1.5rem;
 }
 
 .loading {

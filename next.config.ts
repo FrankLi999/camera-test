@@ -1,4 +1,4 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   reactStrictMode: false,
@@ -10,16 +10,15 @@ const nextConfig: NextConfig = {
     return [
       {
         // matching all API routes
-        source: "/api/:path*",
+        source: '/api/:path*',
         headers: [
           // other headers omitted for brevity...
-          { key: "Cross-Origin-Opener-Policy", value: "*" }
-        ]
-      }
-    ]
-  }
+          { key: 'Cross-Origin-Opener-Policy', value: '*' },
+        ],
+      },
+    ];
+  },
   /* config options here */
 };
-
 
 export default nextConfig;
