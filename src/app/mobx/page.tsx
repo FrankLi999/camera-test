@@ -9,10 +9,10 @@ import { useCameraStatus } from '@/components/hooks/useCameraSatus';
 const CameraPermission = () => {
   const router = useRouter();
   const { cameraStatus, checkCameraStatus } = useCameraStatus();
-  // const { mediapipeStore } = useMobxStore();
-  // useEffect(() => {
-  //   void mediapipeStore.loadMediapipe();
-  // }, [mediapipeStore]);
+  const { mediapipeStore } = useMobxStore();
+  useEffect(() => {
+    void mediapipeStore.loadMediapipe();
+  }, [mediapipeStore]);
 
   const handleUseCamera = async () => {
     const statusOK = await checkCameraStatus();
