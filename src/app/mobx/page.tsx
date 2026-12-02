@@ -4,15 +4,15 @@ import { useRouter } from 'next/navigation';
 import { observer } from 'mobx-react-lite';
 import styles from './page.module.css';
 import { useCameraStatus } from '@/components/hooks/useCameraSatus';
-import { useMobxStore } from '@/store/mobx/useMobxStore';
+// import { useMobxStore } from '@/store/mobx/useMobxStore';
 
 const CameraPermission = () => {
   const router = useRouter();
   const { cameraStatus, checkCameraStatus } = useCameraStatus();
-  const { mediapipeStore } = useMobxStore();
-  useEffect(() => {
-    void mediapipeStore.loadMediapipe();
-  }, [mediapipeStore]);
+  // const { mediapipeStore } = useMobxStore();
+  // useEffect(() => {
+  //   void mediapipeStore.loadMediapipe();
+  // }, [mediapipeStore]);
 
   const handleUseCamera = async () => {
     const statusOK = await checkCameraStatus();

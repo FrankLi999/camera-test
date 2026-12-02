@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { isMobileDevice } from '@/utils/utils';
+import { isMobileDevice, isRealFace } from '@/utils/utils';
 import styles from './use_camera.module.css';
 import { useCamera } from '@/components/hooks/useCamera';
 import { useMediapipe } from '@/components/providers/MediapipeStatusProvider';
@@ -16,28 +16,9 @@ const UseCamera2 = () => {
   // Custom frame processor: Convert video frame to Grayscale
   const handleFrame = useCallback(
     (ctx: CanvasRenderingContext2D, video: HTMLVideoElement, canvas: HTMLCanvasElement) => {
-      if (!faceLandmarkerRef.current) {
-        return;
-      }
-      const results = faceLandmarkerRef.current.detectForVideo(video, performance.now());
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (results.faceLandmarks.length > 0) {
-        // --- ANTI-SPOOFING LOGIC ---
-        // Analyze depth: Real faces have variance in z-axis, 2D photos do not.
-        const landmarks = results.faceLandmarks[0]; //478 points
-        const zDepth = landmarks.map((l) => l.z);
-        const maxZ = Math.max(...zDepth);
-        const minZ = Math.min(...zDepth);
-        const depthDifference = maxZ - minZ;
-        // console.log("Thresh hold :", depthDifference);
-        // Threshold for liveness (experiment with value)
-        if (depthDifference > 0.05) {
-          setLiveness(`Real Face Detected ✅`);
-        } else {
-          setLiveness('Spoof Attempt: 2D Photo Detected ❌');
-        }
-      } else {
-        setLiveness('No Face Detected');
+      const livenessResult = isRealFace(faceLandmarkerRef.current, video, canvas, ctx);
+      if (livenessResult) {
+        setLiveness(livenessResult);
       }
     },
     [],

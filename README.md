@@ -1,3 +1,40 @@
+## CPU mode
+
+### iPhone 8
+
+- load handlandmarker and facelandmarker models: 7 - 9 seconds
+
+- It took another 9 - 11 seconds for google mediapipe to be ready to run
+
+- time to execute a simple hand detection and face detection with face expression metrics 0.12 - 0.20 ms ( first cycle 9.66ms )
+
+### iphone 12:
+
+
+- load handlandmarker and facelandmarker models: 1 - 2 seconds
+
+- It took less than about 1 seconds for google mediapipe to be ready to run
+
+- time to execute a simple hand detection and face detection with face expression metrics - 0.05 - 0.10 ms (first cycle 0.86ms)
+
+## GPU mode
+
+### iPhone 8
+
+- load handlandmarker and facelandmarker models: 9 seconds
+
+- ended up with "Can't open this page error"
+
+### iphone 12:
+
+
+- load handlandmarker and facelandmarker models: 1 - 2 seconds
+
+- It took less than 28-30 seconds for google mediapipe to be ready to run (handle landmarker tooks longer)
+
+- time to execute a simple hand detection and face detection with face expression metrics - 0.04 - 0.10 ms (first cycle 28-32ms)
+
+
 ## Test 1 - fundamental
 
     start with "/" -> "/photo-permission/use-camera" -> "/photo-permission/use-camera2" -> "/"

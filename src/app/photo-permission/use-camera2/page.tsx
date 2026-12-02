@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FaceLandmarker, HandLandmarker } from '@mediapipe/tasks-vision';
-import { isMobileDevice, loadGoogleMediapipe } from '@/utils/utils';
+import { detectFaceAndHands, isMobileDevice, loadGoogleMediapipe } from '@/utils/utils';
 import styles from './use_camera.module.css';
 import { useCamera } from '@/components/hooks/useCamera';
 
@@ -11,40 +11,23 @@ const UseCamera2 = () => {
   const faceLandmarkerRef = useRef<FaceLandmarker>(null);
   const handLandmarkerRef = useRef<HandLandmarker>(null);
   const modelLoadingTime = useRef<number>(0);
-  const [liveness, setLiveness] = useState('Checking...');
+  const [faceDetectionResult, setFaceDetectionResult] = useState('Checking...');
   const [videoAndCanvasElementLoaded, setVideoAndCanvasElementLoaded] = useState(false); // for iphone
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
   // Custom frame processor: Convert video frame to Grayscale
   const handleFrame = useCallback(
     (ctx: CanvasRenderingContext2D, video: HTMLVideoElement, canvas: HTMLCanvasElement) => {
-      if (!faceLandmarkerRef.current) {
-        return;
-      }
-      const results = faceLandmarkerRef.current.detectForVideo(video, performance.now());
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (results.faceLandmarks.length > 0) {
-        // --- ANTI-SPOOFING LOGIC ---
-        // Analyze depth: Real faces have variance in z-axis, 2D photos do not.
-        const landmarks = results.faceLandmarks[0]; //478 points
-        const zDepth = landmarks.map((l) => l.z);
-        const maxZ = Math.max(...zDepth);
-        const minZ = Math.min(...zDepth);
-        const depthDifference = maxZ - minZ;
-        // console.log("Thresh hold :", depthDifference);
-        // Threshold for liveness (experiment with value)
-        if (depthDifference > 0.05) {
-          setLiveness(`Real Face Detected ✅`);
-        } else {
-          setLiveness('Spoof Attempt: 2D Photo Detected ❌');
-        }
-      } else {
-        setLiveness('No Face Detected');
+      const detectionResult = detectFaceAndHands(faceLandmarkerRef.current, handLandmarkerRef.current, video, canvas, ctx);
+      if (detectionResult) {
+        const { livenessResult, handResult, elapsed } = detectionResult;        
+        const faceDetectionResult = `Face and Hand Detection Time: ${elapsed.toFixed(2)} ms. Liveness Result: ${livenessResult}. Hand Result: ${handResult}`;
+        setFaceDetectionResult(faceDetectionResult);
       }
     },
     [],
   );
-  const { videoRef, canvasRef, isStreaming, error, startCamera, stopCamera } = useCamera({
+  const { videoRef, canvasRef, startCamera, stopCamera } = useCamera({
     facingMode: 'user',
     onFrame: handleFrame,
   });
@@ -108,9 +91,8 @@ const UseCamera2 = () => {
       <h1 className="text-2xl mb-4">Photo capture with Mediapipe</h1>
 
       {/* eslint-disable-next-line react-hooks/refs */}
-      <h2 className={`mt-4 text-lg ${liveness.includes('✅') ? 'text-green-500' : 'text-red-500'}`}>
-        {' '}
-        {liveness} - Mediapipe model loading time: {modelLoadingTime.current}
+      <h2 className={`mt-4 text-lg ${faceDetectionResult.includes('❌') ? 'text-red-500' : 'text-green-500'}`}>
+        {faceDetectionResult} - model loading time: {modelLoadingTime.current}
       </h2>
       <div className={styles.controls}>
         <button type="button" onClick={handleNavToNext} className={styles.button}>
