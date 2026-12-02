@@ -30,10 +30,20 @@
 
 - load handlandmarker and facelandmarker models: 1 - 2 seconds
 
-- It took less than 28-30 seconds for google mediapipe to be ready to run (handle landmarker tooks longer)
+- It took less than 28-30 seconds  ( face landmarker 18sec, hand landmarker 12 sec)for google mediapipe to be ready to run (handle landmarker tooks longer)
 
 - time to execute a simple hand detection and face detection with face expression metrics - 0.04 - 0.10 ms (first cycle 28-32ms)
 
+
+## Why it take a web app 20-30 seconds to load google mediapipe facelandmarker and handlandmarker 
+
+### WebGL Shader Compilation Bottleneck
+- GPU initialization overhead. Unlike native iOS apps that use Apple's Metal framework directly, MediaPipe Web (@mediapipe/tasks-vision) uses WebGL to run models on the GPU. When you initialize delegate: "GPU", the browser has to translate and compile every neural network layer into GLSL shaders via Apple’s WebGL-to-Metal translation layer (ANGLE).
+- Two heavy pipelines at once. FaceLandmarker (which bundles a face detector, landmark mesh, and optional blendshape models) and HandLandmarker (palm detector + hand skeleton models) contain multiple sub-models. Initializing both simultaneously forces Safari to compile hundreds of shader programs back-to-back on an older A14 Bionic chip, easily locking up the main thread for 20+ seconds.
+
+### WASM Overhead
+
+### delegate to "CPU" mode.
 
 ## Test 1 - fundamental
 

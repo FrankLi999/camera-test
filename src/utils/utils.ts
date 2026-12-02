@@ -67,8 +67,8 @@ export const loadGoogleMediapipe = async () => {
       FaceLandmarker.createFromOptions(filesetResolver, {
         baseOptions: {
           modelAssetPath: GOOGLE_MEDIAPIPE_FACE_LANDMARKER_URL,
-          // delegate: "GPU"
-          delegate: isIPhone() ? 'CPU' : "GPU",
+          delegate: "GPU"
+          // delegate: isIPhone() ? 'CPU' : "GPU",
         },
         runningMode: 'VIDEO',
         outputFaceBlendshapes: true,
@@ -78,8 +78,8 @@ export const loadGoogleMediapipe = async () => {
       HandLandmarker.createFromOptions(filesetResolver, {
         baseOptions: {
           modelAssetPath: GOOGLE_MEDIAPIPE_HANDLE_LANDMARKER_URL,
-          // delegate: "GPU"
-          delegate: isIPhone() ? 'CPU' : "GPU",
+          delegate: "GPU"
+          // delegate: isIPhone() ? 'CPU' : "GPU",
         },
         runningMode: 'VIDEO',
         numHands: 2,
@@ -162,9 +162,10 @@ export const detectFaceAndHands = (faceLandmarker: FaceLandmarker | null | undef
   if (!handLandmarker || !faceLandmarker) { return null;}
   const startLoopTime = performance.now();
   const livenessResult = isRealFace(faceLandmarker, video, canvas, ctx);
+  console.log('Current time:', new Date().toLocaleTimeString(), `Liveness Result: ${livenessResult}`);
   const handResult = handDetected(handLandmarker, video);
   const endLoopTime = performance.now();
   const elapsed = (endLoopTime - startLoopTime) / 1000;
-  console.log('Current time:', new Date().toLocaleTimeString(), `Face and Hand Detection Time: ${elapsed.toFixed(2)} ms. Liveness Result: ${livenessResult}. Hand Result: ${handResult}`);
+  console.log('Current time:', new Date().toLocaleTimeString(), `Face and Hand Detection Time: ${elapsed.toFixed(2)} ms. Hand Result: ${handResult}`);
   return { livenessResult, handResult, elapsed };
 }
