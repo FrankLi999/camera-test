@@ -4,7 +4,7 @@
 
 - load handlandmarker and facelandmarker models: 7 - 9 seconds
 
-- It took another 9 - 11 seconds for google mediapipe to be ready to run
+- It took another 9 - 11 seconds (5 for face landmarker, 4 seconds for hand landmarker) for google mediapipe to be ready to run
 
 - time to execute a simple hand detection and face detection with face expression metrics 0.12 - 0.20 ms ( first cycle 9.66ms )
 

@@ -63,51 +63,51 @@ export const loadGoogleMediapipe = async () => {
     // 1. Initialize MediaPipe Face Landmarker
     const filesetResolver = await FilesetResolver.forVisionTasks(GOOGLE_MEDIAPIPE_WASM_BASE_URL);
 
-    const [faceLandmarker, handLandmarker] = await Promise.all([
-      FaceLandmarker.createFromOptions(filesetResolver, {
-        baseOptions: {
-          modelAssetPath: GOOGLE_MEDIAPIPE_FACE_LANDMARKER_URL,
-          delegate: "GPU"
-          // delegate: isIPhone() ? 'CPU' : "GPU",
-        },
-        runningMode: 'VIDEO',
-        outputFaceBlendshapes: true,
-        outputFacialTransformationMatrixes: true,
-        numFaces: 1,
-      }),
-      HandLandmarker.createFromOptions(filesetResolver, {
-        baseOptions: {
-          modelAssetPath: GOOGLE_MEDIAPIPE_HANDLE_LANDMARKER_URL,
-          delegate: "GPU"
-          // delegate: isIPhone() ? 'CPU' : "GPU",
-        },
-        runningMode: 'VIDEO',
-        numHands: 2,
-      }),
-    ]);
-
-    // const faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
+    // const [faceLandmarker, handLandmarker] = await Promise.all([
+    //   FaceLandmarker.createFromOptions(filesetResolver, {
     //     baseOptions: {
-    //         modelAssetPath: GOOGLE_MEDIAPIPE_FACE_LANDMARKER_URL,
-    //         // delegate: "GPU",
-    //         delegate: "CPU",
+    //       modelAssetPath: GOOGLE_MEDIAPIPE_FACE_LANDMARKER_URL,
+    //       delegate: "GPU"
+    //       // delegate: isIPhone() ? 'CPU' : "GPU",
     //     },
-    //     runningMode: "VIDEO",
+    //     runningMode: 'VIDEO',
     //     outputFaceBlendshapes: true,
     //     outputFacialTransformationMatrixes: true,
-    //     numFaces: 1
-    // });
-
-    // const handLandmarker = await HandLandmarker.createFromOptions(filesetResolver, {
+    //     numFaces: 1,
+    //   }),
+    //   HandLandmarker.createFromOptions(filesetResolver, {
     //     baseOptions: {
-    //         modelAssetPath: GOOGLE_MEDIAPIPE_HANDLE_LANDMARKER_URL,
-    //         // delegate: "GPU",
-    //         delegate: "CPU",
+    //       modelAssetPath: GOOGLE_MEDIAPIPE_HANDLE_LANDMARKER_URL,
+    //       delegate: "GPU"
+    //       // delegate: isIPhone() ? 'CPU' : "GPU",
     //     },
-    //     runningMode: "VIDEO", // Use "VIDEO" for video files or webcam loops
-
+    //     runningMode: 'VIDEO',
     //     numHands: 2,
-    // });
+    //   }),
+    // ]);
+
+    const faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
+        baseOptions: {
+            modelAssetPath: GOOGLE_MEDIAPIPE_FACE_LANDMARKER_URL,
+            // delegate: "GPU",
+            delegate: isIPhone() ? 'CPU' : "GPU",
+        },
+        runningMode: "VIDEO",
+        outputFaceBlendshapes: true,
+        outputFacialTransformationMatrixes: true,
+        numFaces: 1
+    });
+
+    const handLandmarker = await HandLandmarker.createFromOptions(filesetResolver, {
+        baseOptions: {
+            modelAssetPath: GOOGLE_MEDIAPIPE_HANDLE_LANDMARKER_URL,
+            // delegate: "GPU",
+            delegate: isIPhone() ? 'CPU' : "GPU",
+        },
+        runningMode: "VIDEO", // Use "VIDEO" for video files or webcam loops
+
+        numHands: 2,
+    });
     const endModelLoadingTime = performance.now();
     const elapsed = (endModelLoadingTime - startModelLoadingTime) / 1000;
 

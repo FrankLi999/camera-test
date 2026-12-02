@@ -14,7 +14,7 @@ export class MediapipeMobxStore {
     return this.mediapipeStatus === 'loading';
   }
   async loadMediapipe() {
-    console.log('=== moboxStore.loadMediapipe. ', this.mediapipeStatus);
+    console.log('Current time:', new Date().toLocaleTimeString(), '=== moboxStore.loadMediapipe. ', this.mediapipeStatus);
     if (this.mediapipeStatus !== 'not_loaded') return;
     runInAction(() => {
       this.mediapipeStatus = 'loading';
@@ -27,11 +27,11 @@ export class MediapipeMobxStore {
         this.handLandmarker = handLandmarker;
         this.timeToLoadMediaPipe = elapsed;
         this.mediapipeStatus = 'ready';
-        console.log('=== moboxStore.loadMediapipe. Model loaded');
+        console.log('Current time:', new Date().toLocaleTimeString(), '=== moboxStore.loadMediapipe. Model loaded');
       });
     } catch (err) {
       runInAction(() => {
-        console.log('=== moboxStore.loadMediapipe. Failed to load models.', err);
+        console.log('Current time:', new Date().toLocaleTimeString(), '=== moboxStore.loadMediapipe. Failed to load models.', err);
         this.mediapipeStatus = 'error';
       });
     }

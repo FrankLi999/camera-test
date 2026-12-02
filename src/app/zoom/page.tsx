@@ -10,9 +10,9 @@ const CameraPermission = () => {
   const router = useRouter();
   const { cameraStatus, checkCameraStatus } = useCameraStatus();
   const { mediapipeStore } = useMobxStore();
-  // useEffect(() => {
-  //   void mediapipeStore.loadMediapipe();
-  // }, [mediapipeStore]);
+  useEffect(() => {
+    void mediapipeStore.loadMediapipe();
+  }, [mediapipeStore]);
 
   const handleUseCamera = async () => {
     console.log('>>>>> will check camera status.');
