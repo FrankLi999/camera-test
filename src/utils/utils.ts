@@ -33,8 +33,8 @@ export const isIPhone = () => {
   const osName = parser.getOSName(true); // lowercase, e.g., 'ios' or 'macos'
 
   // Check for iPhone
-  const isIphone = platform.model === "iPhone";
-
+  const isIphone = platform.model === "iPhone" || platform.model === "iPad";
+  console.log(`>>>>>>>>>>isIPhone: ${isIphone}, platform.model: ${platform.model}, osName: ${osName}`, window.navigator.userAgent);
   // Check for iPad (handles both older User-Agents and iPadOS 13+ desktop mode)
   // const isIpad =
   //   platform.model === "iPad" ||
@@ -89,8 +89,8 @@ export const loadGoogleMediapipe = async () => {
     const faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
         baseOptions: {
             modelAssetPath: GOOGLE_MEDIAPIPE_FACE_LANDMARKER_URL,
-            // delegate: "GPU",
-            delegate: isIPhone() ? 'CPU' : "GPU",
+            delegate: "GPU",
+            // delegate: isIPhone() ? 'CPU' : "GPU",
         },
         runningMode: "VIDEO",
         outputFaceBlendshapes: true,
@@ -101,8 +101,8 @@ export const loadGoogleMediapipe = async () => {
     const handLandmarker = await HandLandmarker.createFromOptions(filesetResolver, {
         baseOptions: {
             modelAssetPath: GOOGLE_MEDIAPIPE_HANDLE_LANDMARKER_URL,
-            // delegate: "GPU",
-            delegate: isIPhone() ? 'CPU' : "GPU",
+            delegate: "GPU",
+            // delegate: isIPhone() ? 'CPU' : "GPU",
         },
         runningMode: "VIDEO", // Use "VIDEO" for video files or webcam loops
 
