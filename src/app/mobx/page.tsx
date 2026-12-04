@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { observer } from 'mobx-react-lite';
 import styles from './page.module.css';
 import { useCameraStatus } from '@/components/hooks/useCameraSatus';
-// import { useMobxStore } from '@/store/mobx/useMobxStore';
+import { useMobxStore } from '@/store/mobx/useMobxStore';
 
 const CameraPermission = () => {
   const router = useRouter();
@@ -27,6 +27,10 @@ const CameraPermission = () => {
     window.location.href = '/context-provider';
   };
 
+  const handleZoomTest = () => {
+    window.location.href = '/zoom';
+  };
+
   const handleZustandTest = () => {
     window.location.href = '/zustand';
   };
@@ -47,6 +51,10 @@ const CameraPermission = () => {
 
       <button onClick={handleUseCamera} className={styles.nextButton}>
         Check camera permission and use camera
+      </button>
+
+      <button style={{ marginTop: '6px' }} onClick={handleZoomTest} className={styles.nextButton}>
+        Test with zoom
       </button>
 
       <button style={{ marginTop: '6px' }} onClick={handleContextProviderTest} className={styles.nextButton}>

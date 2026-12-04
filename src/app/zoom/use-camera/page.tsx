@@ -17,6 +17,9 @@ const UseCamera = () => {
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [zoom, setZoom] = useState(1);
 
+  const FRAME_WIDTH = 600;
+  const FRAME_HEIGHT = 800;
+
   // Custom frame processor: Convert video frame to Grayscale
   const handleFrame = useCallback(
     (ctx: CanvasRenderingContext2D, video: HTMLVideoElement, canvas: HTMLCanvasElement) => {
@@ -104,17 +107,15 @@ const UseCamera = () => {
       {/* {error && <p className={styles.error}>{error}</p>} */}
       <h1 className="text-2xl mb-4">Photo capture with Mediapipe</h1>
       {/* eslint-disable-next-line react-hooks/refs */}
-      <h2 className={`mt-4 text-lg ${faceDetectionResult.includes('❌') ? 'text-red-500' : 'text-green-500'}`}>
-        {faceDetectionResult} - model loading time: {mediapipeStore.timeToLoadMediaPipe}
-      </h2>
+
       <div className={styles.controls}>
         <div className={styles.zoomControl}>
           <label htmlFor="zoom">Fit Face: </label>
           <input
             id="zoom"
             type="range"
-            min="0.6"
-            max="1.2"
+            min="0.75"
+            max="1.0"
             step="0.05"
             value={zoom}
             onChange={(e) => setZoom(parseFloat(e.target.value))}
@@ -124,26 +125,32 @@ const UseCamera = () => {
           Next
         </button>
       </div>
+
       {loading && (
         <div style={{ height: '40vh' }}>
           <LoadingIndicator />
         </div>
       )}
-      <div className={styles.mediaContainer} style={{ transform: `scale(${zoom})` }}>
-        <video
-          ref={videoRefCallback}
-          onLoadedMetadata={handleLoadedMetadata}
-          autoPlay
-          playsInline
-          muted
-          onPlay={() => {}}
-          className={styles.video}
-        />
-        {/* <canvas ref={canvasRefCallback} className={styles.canvas} /> */}
-        <canvas ref={canvasRefCallback} style={{ display: 'none' }} />
+      <div className={styles.mediaContainer}>
+          <video
+            ref={videoRefCallback}
+            onLoadedMetadata={handleLoadedMetadata}
+            autoPlay
+            playsInline
+            muted
+            onPlay={() => {}}
+            className={styles.video}
+            style={{ transform: `scaleX(-1) scale(${zoom})` }}
+          />
+        <canvas ref={canvasRefCallback} className={styles.canvas} />
+        {/* <canvas ref={canvasRefCallback} style={{ display: 'none' }} /> */}
         {/* Dark overlay with transparent cutout */}
         <div className={styles.overlay}>
+          <p className={`mt-4 text-lg ${styles.instruction} ${faceDetectionResult.includes('❌') ? 'text-red-500' : 'text-green-500'}`}>
+            {faceDetectionResult} - model loading time: {mediapipeStore.timeToLoadMediaPipe}
+          </p>
           <div className={styles.faceCutout} />
+          
           <p className={styles.instruction}>Align your face inside the frame</p>
         </div>
         {/* Centered Oval Guide Overlay */}

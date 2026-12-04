@@ -131,14 +131,14 @@ export const isRealFace = (faceLandmarker: FaceLandmarker | null | undefined, vi
     const minZ = Math.min(...zDepth);
     const depthDifference = maxZ - minZ;
     if (depthDifference > 0.05) {
-      console.log('isRealFace: Real Face Detected ✅');
+      // console.log('isRealFace: Real Face Detected ✅');
       return `Real Face Detected ✅`;
     } else {
-      console.log('isRealFace: Spoof Attempt: 2D Photo Detected ❌');
+      // console.log('isRealFace: Spoof Attempt: 2D Photo Detected ❌');
       return 'Spoof Attempt: 2D Photo Detected ❌';
     }
   } else {
-    console.log('isRealFace: No Face Detected');
+    // console.log('isRealFace: No Face Detected');
     return 'No Face Detected'
   }
 }
@@ -149,11 +149,11 @@ export const handDetected = (handLandmarker: HandLandmarker | null | undefined, 
   const count = results.landmarks.length;
   if (count > 0) {
     // Example: log the 21 normalized 3D landmarks for the first detected hand
-    console.log("Hand 0 Landmarks:", results.landmarks[0]);
-    console.log("Handedness:", results.handedness[0]);
+    // console.log("Hand 0 Landmarks:", results.landmarks[0]);
+    // console.log("Handedness:", results.handedness[0]);
     return `Hand Detected ✅. Count: ${count}`;
 } else {
-    console.log('handDetected: No Hands Detected');
+    // console.log('handDetected: No Hands Detected');
     return 'No Hands Detected'
   }
 }
@@ -162,10 +162,10 @@ export const detectFaceAndHands = (faceLandmarker: FaceLandmarker | null | undef
   if (!handLandmarker || !faceLandmarker) { return null;}
   const startLoopTime = performance.now();
   const livenessResult = isRealFace(faceLandmarker, video, canvas, ctx);
-  console.log('Current time:', new Date().toLocaleTimeString(), `Liveness Result: ${livenessResult}`);
+  // console.log('Current time:', new Date().toLocaleTimeString(), `Liveness Result: ${livenessResult}`);
   const handResult = handDetected(handLandmarker, video);
   const endLoopTime = performance.now();
   const elapsed = (endLoopTime - startLoopTime) / 1000;
-  console.log('Current time:', new Date().toLocaleTimeString(), `Face and Hand Detection Time: ${elapsed.toFixed(2)} ms. Hand Result: ${handResult}`);
+  // console.log('Current time:', new Date().toLocaleTimeString(), `Face and Hand Detection Time: ${elapsed.toFixed(2)} ms. Hand Result: ${handResult}`);
   return { livenessResult, handResult, elapsed };
 }

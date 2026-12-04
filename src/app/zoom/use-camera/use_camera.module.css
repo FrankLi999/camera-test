@@ -34,7 +34,7 @@
 .video {
   z-index: 1; /* Keep video explicitly on layer 1 */
   /* Mirrors the front camera so it feels natural */
-  transform: scaleX(-1);
+  /* transform: scaleX(-1); */
   /* Mirror the front camera AND zoom out (0.75) to make the face smaller */
   /* transform: scaleX(-1) scale(0.75); */
 }
@@ -111,8 +111,8 @@
 
 /* The Face Frame (Rectangle with rounded corners; change border-radius to 50% for an oval/circle) */
 .faceCutout {
-  width: 260px;
-  height: 340px;
+  width: 384px;
+  height: 512px;
   border: 3px solid #ffffff;
   border-radius: 32px; /* Use 50% if you prefer a strict oval/circle */
   /* Massive box-shadow hides the rest of the camera feed */
@@ -126,6 +126,14 @@
   font-weight: 500;
   z-index: 2;
   text-align: center;
+}
+
+.text-red-500 {
+  color: #ef4444; /* or rgb(239, 68, 68) */
+}
+
+.text-green-500 {
+  color: #22c55e; /* rgb(34, 197, 94) */
 }
 
 /* .overlay {
@@ -212,10 +220,13 @@
     height: 100%;
     object-fit: conatin; /* Ensures video fills the container without distortion */
     /* Mirrors the front camera so it feels natural */
-    transform: scaleX(-1);
+    /* transform: scaleX(-1); */
 
     /* Mirror the front camera AND zoom out (0.75) to make the face smaller */
     /* transform: scaleX(-1) scale(0.75); */
+
+    transform-origin: center center;
+    transition: transform 0.1s ease-out;
   }
 
   .canvas {
