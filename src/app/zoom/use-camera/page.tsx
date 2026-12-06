@@ -14,9 +14,10 @@ const UseCamera = () => {
   const { mediapipeStore } = useMobxStore();
   const [faceDetectionResult, setFaceDetectionResult] = useState('Checking...');
   const [videoAndCanvasElementLoaded, setVideoAndCanvasElementLoaded] = useState(false); // for iphone
+  const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [zoom, setZoom] = useState(1);
-
+  const frameRef = useRef<HTMLDivElement | null>(null);
   const FRAME_WIDTH = 600;
   const FRAME_HEIGHT = 800;
 
@@ -41,6 +42,7 @@ const UseCamera = () => {
   useEffect(() => {
     console.log('Current time:', new Date().toLocaleTimeString(), ">>>>>>zoom use camera >>>>>> mediapipeStatus: ", mediapipeStore.mediapipeStatus, "isStreaming: ", isStreaming);
     if (mediapipeStore.mediapipeStatus === 'ready' && isStreaming) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(false);
     }
   }, [mediapipeStore.mediapipeStatus, isStreaming]);
@@ -78,6 +80,56 @@ const UseCamera = () => {
     }
   }, []);
 
+  const handleCapture = () => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    const frame = frameRef.current;
+
+    if (!video || !canvas || !frame) return;
+
+    const videoRect = video.getBoundingClientRect();
+    const frameRect = frame.getBoundingClientRect();
+
+    // Calculate scale between actual video resolution and rendered CSS size
+    const scaleX = video.videoWidth / videoRect.width;
+    const scaleY = video.videoHeight / videoRect.height;
+
+    // Determine crop coordinates relative to the zoomed video element
+    const cropWidth = frameRect.width * scaleX;
+    const cropHeight = frameRect.height * scaleY;
+
+    // Because the video is mirrored via CSS scaleX(-1), invert the X offset
+    const offsetLeftFromVideo = frameRect.left - videoRect.left;
+    const offsetTopFromVideo = frameRect.top - videoRect.top;
+
+    const sourceX =
+      video.videoWidth - offsetLeftFromVideo * scaleX - cropWidth;
+    const sourceY = offsetTopFromVideo * scaleY;
+
+    canvas.width = cropWidth;
+    canvas.height = cropHeight;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // Mirror the canvas context so the final image matches the preview
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+
+    ctx.drawImage(
+      video,
+      sourceX,
+      sourceY,
+      cropWidth,
+      cropHeight,
+      0,
+      0,
+      cropWidth,
+      cropHeight
+    );
+
+    setCapturedImage(canvas.toDataURL("image/png"));
+  };
   const handleLoadedMetadata = () => {
     const video = videoRef.current;
     const canvas = canvasRef.current;
@@ -108,7 +160,7 @@ const UseCamera = () => {
       <h1 className="text-2xl mb-4">Photo capture with Mediapipe</h1>
       {/* eslint-disable-next-line react-hooks/refs */}
 
-      <div className={styles.controls}>
+      {/* <div className={styles.controls}>
         <div className={styles.zoomControl}>
           <label htmlFor="zoom">Fit Face: </label>
           <input
@@ -124,13 +176,17 @@ const UseCamera = () => {
         <button type="button" onClick={handleNavToNext} className={styles.button}>
           Next
         </button>
-      </div>
+      </div> */}
+
 
       {loading && (
         <div style={{ height: '40vh' }}>
           <LoadingIndicator />
         </div>
       )}
+      <p className={`${styles.instruction} ${faceDetectionResult.includes('❌') ? 'text-red-500' : 'text-green-500'}`}>
+        {faceDetectionResult} - model loading time: {mediapipeStore.timeToLoadMediaPipe}
+      </p>
       <div className={styles.mediaContainer}>
           <video
             ref={videoRefCallback}
@@ -142,29 +198,52 @@ const UseCamera = () => {
             className={styles.video}
             style={{ transform: `scaleX(-1) scale(${zoom})` }}
           />
-        <canvas ref={canvasRefCallback} className={styles.canvas} />
-        {/* <canvas ref={canvasRefCallback} style={{ display: 'none' }} /> */}
         {/* Dark overlay with transparent cutout */}
         <div className={styles.overlay}>
-          <p className={`mt-4 text-lg ${styles.instruction} ${faceDetectionResult.includes('❌') ? 'text-red-500' : 'text-green-500'}`}>
-            {faceDetectionResult} - model loading time: {mediapipeStore.timeToLoadMediaPipe}
+          <p className={`${styles.instruction}`}>
+            Align your face inside the frame. 
           </p>
-          <div className={styles.faceCutout} />
-          
-          <p className={styles.instruction}>Align your face inside the frame</p>
+          <div ref={frameRef} className={styles.faceCutout}>
+             {/* Center Crosshair */}
+            <div className={styles.crosshairVertical} />
+            <div className={styles.crosshairHorizontal} />
+          </div>  
+          <div className={styles.controlsContainer}>
+            <div className={styles.sliderRow}>
+              <label htmlFor="zoom-slider" className={styles.zoomLabel}>
+                Zoom: {zoom.toFixed(2)}x
+              </label>
+              <input
+                id="zoom-slider"
+                type="range"
+                min="0.75"
+                max="1"
+                step="0.05"
+                value={zoom}
+                onChange={(e) => setZoom(parseFloat(e.target.value))}
+                className={styles.zoomSlider}
+              />
+            </div>
+            <div className={styles.buttonGroup}>   
+              <button onClick={handleCapture} className={styles.captureButton}>
+                Capture Photo
+              </button>
+              <button type="button" onClick={handleNavToNext} className={styles.nextButton}>
+                Next
+              </button>
+            </div>
+          </div>
+          {/* <canvas ref={canvasRefCallback} className={styles.canvas} /> */}
+          <canvas ref={canvasRefCallback} style={{ display: 'none' }} />
         </div>
-        {/* Centered Oval Guide Overlay */}
-        {/* <div className={styles.overlay}>
-          <div className={styles.ovalGuide} style={{
-              width: `${dimensions.width}px`,
-              height: `${dimensions.height}px`,
-            }}  
-          />
-          <p className={styles.instructionText}>
-            Position your face inside the oval {videoRef.current?.videoHeight}/{videoRef.current?.videoWidth}
-          </p>
-        </div> */}
       </div>
+       {/* Optional Thumbnail Preview */}
+      {capturedImage && (
+        <div className={styles.previewBox}>
+          <p>Captured Preview:</p>
+          <img src={capturedImage} alt="Captured" className={styles.previewImg} />
+        </div>
+      )}
     </div>
   );
 };

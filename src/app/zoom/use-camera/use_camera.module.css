@@ -69,6 +69,154 @@
   font-size: 14px;
 }
 
+.error {
+  color: #ff4d4f;
+  margin-bottom: 1rem;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none; /* Let clicks pass through */
+  z-index: 10;
+}
+
+/* The Face Frame (Rectangle with rounded corners; change border-radius to 50% for an oval/circle) */
+.faceCutout {
+  position: relative;
+  width: 384px;
+  height: 512px;
+  border: 3px solid #ffffff;
+  border-radius: 32px; /* Use 50% if you prefer a strict oval/circle */
+  /* Massive box-shadow hides the rest of the camera feed */
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.85);
+  flex-shrink: 0;
+}
+
+/* Center Dotted Crosshairs */
+.crosshairHorizontal {
+  position: absolute;
+  top: 50%;
+  left: 5%;
+  right: 5%;
+  border-top: 2px dotted rgba(255, 255, 255, 0.85);
+  transform: translateY(-50%);
+}
+
+.crosshairVertical {
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  bottom: 5%;
+  border-left: 2px dotted rgba(255, 255, 255, 0.85);
+  transform: translateX(-50%);
+}
+
+
+.instruction {
+  color: #ffffff;
+  margin-top: 1em;
+  margin-bottom: 1em;
+  font-size: 16px;
+  font-weight: 500;
+  z-index: 2;
+  text-align: center;
+}
+
+.text-red-500 {
+  color: #ef4444; /* or rgb(239, 68, 68) */
+}
+
+.text-green-500 {
+  color: #22c55e; /* rgb(34, 197, 94) */
+}
+
+.controlsContainer {
+  position: relative;
+  z-index: 10;
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 280px;
+  pointer-events: auto; /* Re-enable interaction for slider & button */
+}
+
+.sliderRow {
+  pointer-events: auto; /* Re-enable interaction for slider */
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 8px 16px;
+  background-color: rgba(0, 0, 0, 0.65);
+  border-radius: 999px;
+  width: 280px;
+  box-sizing: border-box;
+}
+
+.zoomLabel {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #f1f1f1;
+}
+
+.zoomSlider {
+  /* width: 100%; */
+  flex: 1;
+  cursor: pointer;
+  accent-color: #ffffff;
+}
+
+/* Side-by-side Capture and Next buttons */
+.buttonGroup {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.captureButton,
+.nextButton {
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.captureButton {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.captureButton:hover {
+  background-color: #1d4ed8;
+}
+
+.nextButton {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+.nextButton:hover:not(:disabled) {
+  background-color: #15803d;
+}
+
+.nextButton:disabled {
+  background-color: #9ca3af;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
 .button {
   padding: 0.75rem 1.5rem;
   font-size: 1rem;
@@ -93,47 +241,12 @@
   background-color: #666;
 }
 
-.error {
-  color: #ff4d4f;
-  margin-bottom: 1rem;
+.mb-4 {
+  margin-bottom: 1rem; /* 16px */
 }
 
-.overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none; /* Let clicks pass through */
-  z-index: 10;
-}
-
-/* The Face Frame (Rectangle with rounded corners; change border-radius to 50% for an oval/circle) */
-.faceCutout {
-  width: 384px;
-  height: 512px;
-  border: 3px solid #ffffff;
-  border-radius: 32px; /* Use 50% if you prefer a strict oval/circle */
-  /* Massive box-shadow hides the rest of the camera feed */
-  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.85);
-}
-
-.instruction {
-  color: #ffffff;
-  margin-top: 20px;
-  font-size: 16px;
-  font-weight: 500;
-  z-index: 2;
-  text-align: center;
-}
-
-.text-red-500 {
-  color: #ef4444; /* or rgb(239, 68, 68) */
-}
-
-.text-green-500 {
-  color: #22c55e; /* rgb(34, 197, 94) */
+.mt-4 {
+  margin-top: 1rem; /* 16px */
 }
 
 /* .overlay {
