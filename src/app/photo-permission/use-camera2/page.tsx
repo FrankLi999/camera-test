@@ -14,6 +14,8 @@ const UseCamera2 = () => {
   const [faceDetectionResult, setFaceDetectionResult] = useState('Checking...');
   const [videoAndCanvasElementLoaded, setVideoAndCanvasElementLoaded] = useState(false); // for iphone
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Custom frame processor: Convert video frame to Grayscale
   const handleFrame = useCallback(
@@ -27,10 +29,14 @@ const UseCamera2 = () => {
     },
     [],
   );
-  const { videoRef, canvasRef, startCamera, stopCamera } = useCamera({
+
+  const { startCamera, stopCamera } = useCamera({
+    videoRef,
+    canvasRef,
     facingMode: 'user',
     onFrame: handleFrame,
   });
+
   useEffect(() => {
     console.log(
       `>>>>>>>>>>>> init. videoElementLoaded: ${videoAndCanvasElementLoaded}, videoRef set:${!!videoRef.current}, canvasRef set:${!!canvasRef.current}`,
@@ -45,8 +51,8 @@ const UseCamera2 = () => {
       modelLoadingTime.current = elapsed;
       await startCamera();
     };
-    initFaceDetectorAndStartCamera();
-  }, [videoAndCanvasElementLoaded]);
+    void initFaceDetectorAndStartCamera();
+  }, [startCamera, videoAndCanvasElementLoaded]);
 
   const videoRefCallback = useCallback((node: HTMLVideoElement | null) => {
     if (node !== null) {

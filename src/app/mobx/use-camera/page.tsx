@@ -15,6 +15,8 @@ const UseCamera = () => {
   const [faceDetectionResult, setFaceDetectionResult] = useState('Checking...');
   const [videoAndCanvasElementLoaded, setVideoAndCanvasElementLoaded] = useState(false); // for iphone
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Custom frame processor: Convert video frame to Grayscale
   const handleFrame = useCallback(
@@ -29,13 +31,16 @@ const UseCamera = () => {
     [mediapipeStore],
   );
 
-  const { videoRef, canvasRef, isStreaming, startCamera, stopCamera } = useCamera({
+  const { startCamera, stopCamera, isStreaming } = useCamera({
+    videoRef,
+    canvasRef,
     facingMode: 'user',
     onFrame: handleFrame,
   });
 
   useEffect(() => {
     if (mediapipeStore.mediapipeStatus === 'ready' && isStreaming) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(false);
     }
   }, [mediapipeStore.mediapipeStatus, isStreaming]);
@@ -54,7 +59,7 @@ const UseCamera = () => {
     const initFaceDetectorAndStartCamera = async () => {
       await startCamera();
     };
-    initFaceDetectorAndStartCamera();
+    void initFaceDetectorAndStartCamera();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [videoAndCanvasElementLoaded, startCamera]);
 

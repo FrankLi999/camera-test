@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { isMobileDevice, isRealFace } from '@/utils/utils';
 import styles from './use_camera.module.css';
@@ -14,6 +14,8 @@ const UseCamera = () => {
   const [liveness, setLiveness] = useState('Checking...');
   const [videoAndCanvasElementLoaded, setVideoAndCanvasElementLoaded] = useState(false); // for iphone
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Custom frame processor: Convert video frame to Grayscale
   const handleFrame = useCallback(
@@ -25,20 +27,23 @@ const UseCamera = () => {
     },
     [],
   );
-  const { videoRef, canvasRef, isStreaming, startCamera, stopCamera } = useCamera({
+  const { startCamera, stopCamera, isStreaming } = useCamera({
+    videoRef,
+    canvasRef,
     facingMode: 'user',
     onFrame: handleFrame,
   });
 
   useEffect(() => {
     if (mediapipeStatus === 'ready' && isStreaming) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(false);
     }
   }, [mediapipeStatus, isStreaming]);
 
   useEffect(() => {
     void loadMediapipe();
-  }, []);
+  }, [loadMediapipe]);
 
   useEffect(() => {
     console.log(
@@ -50,8 +55,8 @@ const UseCamera = () => {
     const initFaceDetectorAndStartCamera = async () => {
       await startCamera();
     };
-    initFaceDetectorAndStartCamera();
-  }, [videoAndCanvasElementLoaded]);
+    void initFaceDetectorAndStartCamera();
+  }, [videoAndCanvasElementLoaded, startCamera]);
 
   const videoRefCallback = useCallback((node: HTMLVideoElement | null) => {
     if (node !== null) {

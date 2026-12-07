@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { observer } from 'mobx-react-lite';
 import { isMobileDevice, detectFaceAndHands } from '@/utils/utils';
@@ -13,7 +13,8 @@ const UseCamera2 = () => {
   const [faceDetectionResult, setFaceDetectionResult] = useState('Checking...');
   const [videoAndCanvasElementLoaded, setVideoAndCanvasElementLoaded] = useState(false); // for iphone
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
-
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   // Custom frame processor: Convert video frame to Grayscale
   const handleFrame = useCallback(
     (ctx: CanvasRenderingContext2D, video: HTMLVideoElement, canvas: HTMLCanvasElement) => {
@@ -27,7 +28,9 @@ const UseCamera2 = () => {
     [mediapipeStore],
   );
 
-  const { videoRef, canvasRef, startCamera, stopCamera } = useCamera({
+  const { startCamera, stopCamera } = useCamera({
+    videoRef,
+    canvasRef,
     facingMode: 'user',
     onFrame: handleFrame,
   });

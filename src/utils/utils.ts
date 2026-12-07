@@ -10,8 +10,8 @@ export type MediapipeModelStatus = 'not_loaded' | 'loading' | 'ready' | 'error';
 export type FrameProcessingResult = {
   isNotValid: boolean; 
   elapsed: number;
-  livenessResult?: string;
-  handResult?: string;
+  livenessResult: string | null;
+  handResult: string | null;
 };
 
 export const isMobileDevice = () => {
@@ -166,14 +166,14 @@ export const handDetected = (handLandmarker: HandLandmarker | null | undefined, 
 }
 
 export const detectFaceAndHands = (faceLandmarker: FaceLandmarker | null | undefined, handLandmarker: HandLandmarker | null | undefined,video: HTMLVideoElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): FrameProcessingResult => {
-  if (!handLandmarker || !faceLandmarker) { return {isNotValid: true, elapsed: 0};}
+  if (!handLandmarker || !faceLandmarker) { return {isNotValid: true, elapsed: 0, livenessResult: null, handResult: null};}
   const startLoopTime = performance.now();
   const livenessResult = isRealFace(faceLandmarker, video, canvas, ctx);
   // console.log('Current time:', new Date().toLocaleTimeString(), `Liveness Result: ${livenessResult}`);
   const handResult = handDetected(handLandmarker, video);
   const endLoopTime = performance.now();
   const elapsed = (endLoopTime - startLoopTime) / 1000;
-  const isNotValid = livenessResult?.includes('❌')  || handResult?.includes('❌');
+  const isNotValid = livenessResult?.includes('❌')  || handResult?.includes('❌') as boolean;
   // console.log('Current time:', new Date().toLocaleTimeString(), `Face and Hand Detection Time: ${elapsed.toFixed(2)} ms. Hand Result: ${handResult}`);
   return { livenessResult, handResult, isNotValid, elapsed };
 }

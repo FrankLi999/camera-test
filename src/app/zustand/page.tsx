@@ -10,9 +10,9 @@ const CameraPermission = () => {
   const { cameraStatus, checkCameraStatus } = useCameraStatus();
   const { loadMediapipe } = useZustandMediapipeStore();
 
-  // useEffect(() => {
-  //   void loadMediapipe();
-  // }, [loadMediapipe]);
+  useEffect(() => {
+    void loadMediapipe();
+  }, [loadMediapipe]);
 
   const handleUseCamera = async () => {
     const statusOK = await checkCameraStatus();

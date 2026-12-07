@@ -17,7 +17,8 @@ const UseCamera = () => {
   const [faceDetectionResult, setFaceDetectionResult] = useState('Checking...');
   const [videoAndCanvasElementLoaded, setVideoAndCanvasElementLoaded] = useState(false); // for iphone
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
-
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   // Custom frame processor: Convert video frame to Grayscale
   const handleFrame = useCallback(
     (ctx: CanvasRenderingContext2D, video: HTMLVideoElement, canvas: HTMLCanvasElement) => {
@@ -31,14 +32,16 @@ const UseCamera = () => {
     [],
   );
 
-  const { videoRef, canvasRef, isStreaming, error, startCamera, stopCamera } = useCamera({
+  const { startCamera, stopCamera, isStreaming } = useCamera({
+    videoRef,
+    canvasRef,
     facingMode: 'user',
     onFrame: handleFrame,
   });
-
+  
   useEffect(() => {
-    console.log(`>>>>>>>>>>>> init. loading:${loading}, modelLoaded:${modelLoaded}, isStreaming:${isStreaming}`);
     if (modelLoaded && isStreaming) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(false);
     }
   }, [modelLoaded, isStreaming]);
@@ -63,8 +66,8 @@ const UseCamera = () => {
     const initFaceDetectorAndStartCamera = async () => {
       await startCamera();
     };
-    initFaceDetectorAndStartCamera();
-  }, [videoAndCanvasElementLoaded]);
+    void initFaceDetectorAndStartCamera();
+  }, [startCamera, videoAndCanvasElementLoaded]);
 
   const videoRefCallback = useCallback((node: HTMLVideoElement | null) => {
     if (node !== null) {

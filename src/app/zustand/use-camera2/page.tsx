@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { isMobileDevice, detectFaceAndHands } from '@/utils/utils';
 import styles from './use_camera.module.css';
@@ -11,7 +11,9 @@ const UseCamera2 = () => {
   const [faceDetectionResult, setFaceDetectionResult] = useState('Checking...');
   const [videoAndCanvasElementLoaded, setVideoAndCanvasElementLoaded] = useState(false); // for iphone
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
-  const { faceLandmarker, loadMediapipe, durationToLoadModel } = useZustandMediapipeStore();
+  const { faceLandmarker, handLandmarker, loadMediapipe, durationToLoadModel } = useZustandMediapipeStore();
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Custom frame processor: Convert video frame to Grayscale
   const handleFrame = useCallback(
@@ -25,10 +27,15 @@ const UseCamera2 = () => {
     },
     [],
   );
-  const { videoRef, canvasRef, isStreaming, error, startCamera, stopCamera } = useCamera({
+
+  const { startCamera, stopCamera } = useCamera({
+    videoRef,
+    canvasRef,
     facingMode: 'user',
     onFrame: handleFrame,
   });
+
+
   useEffect(() => {
     console.log(
       `>>>>>>>>>>>> init. videoElementLoaded: ${videoAndCanvasElementLoaded}, videoRef set:${!!videoRef.current}, canvasRef set:${!!canvasRef.current}`,
