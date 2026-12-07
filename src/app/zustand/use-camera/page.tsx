@@ -29,12 +29,14 @@ const UseCamera = () => {
     },
     [],
   );
+  
   const { startCamera, stopCamera, isStreaming } = useCamera({
     videoRef,
     canvasRef,
     facingMode: 'user',
     onFrame: handleFrame,
   });
+
   useEffect(() => {
     if (mediapipeStatus === 'ready' && isStreaming) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
