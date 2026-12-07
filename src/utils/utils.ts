@@ -7,6 +7,13 @@ import {
 import { FaceLandmarker, HandLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
 export type CAMERA_FACING_MODEL = 'user' | 'environment';
 export type MediapipeModelStatus = 'not_loaded' | 'loading' | 'ready' | 'error';
+export type FrameProcessingResult = {
+  isNotValid: boolean; 
+  elapsed: number;
+  livenessResult?: string;
+  handResult?: string;
+};
+
 export const isMobileDevice = () => {
   if (typeof window === 'undefined') {
     return false;
@@ -158,14 +165,15 @@ export const handDetected = (handLandmarker: HandLandmarker | null | undefined, 
   }
 }
 
-export const detectFaceAndHands = (faceLandmarker: FaceLandmarker | null | undefined, handLandmarker: HandLandmarker | null | undefined,video: HTMLVideoElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
-  if (!handLandmarker || !faceLandmarker) { return null;}
+export const detectFaceAndHands = (faceLandmarker: FaceLandmarker | null | undefined, handLandmarker: HandLandmarker | null | undefined,video: HTMLVideoElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): FrameProcessingResult => {
+  if (!handLandmarker || !faceLandmarker) { return {isNotValid: true, elapsed: 0};}
   const startLoopTime = performance.now();
   const livenessResult = isRealFace(faceLandmarker, video, canvas, ctx);
   // console.log('Current time:', new Date().toLocaleTimeString(), `Liveness Result: ${livenessResult}`);
   const handResult = handDetected(handLandmarker, video);
   const endLoopTime = performance.now();
   const elapsed = (endLoopTime - startLoopTime) / 1000;
+  const isNotValid = livenessResult?.includes('❌')  || handResult?.includes('❌');
   // console.log('Current time:', new Date().toLocaleTimeString(), `Face and Hand Detection Time: ${elapsed.toFixed(2)} ms. Hand Result: ${handResult}`);
-  return { livenessResult, handResult, elapsed };
+  return { livenessResult, handResult, isNotValid, elapsed };
 }

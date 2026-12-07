@@ -1,28 +1,30 @@
 'use client';
 
 import { CAMERA_FACING_MODEL, getVideoConstraints } from '@/utils/utils';
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, RefObject } from 'react';
 
 interface UseCameraOptions {
   facingMode?: CAMERA_FACING_MODEL;
   onFrame?: (ctx: CanvasRenderingContext2D, video: HTMLVideoElement, canvas: HTMLCanvasElement) => void;
+  videoRef: RefObject<HTMLVideoElement | null>;
+  canvasRef: RefObject<HTMLCanvasElement | null>;
 }
 
-export function useCamera({ facingMode = 'user', onFrame }: UseCameraOptions = {}) {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+export function useCamera({ videoRef, canvasRef, facingMode = 'user', onFrame }: UseCameraOptions) {
+  // const videoRef = useRef<HTMLVideoElement | null>(null);
+  // const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const animationFrameRef = useRef<number | null>(null);
+  // const animationFrameRef = useRef<number | null>(null);
 
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Stop camera and release Samsung/Android hardware lock
   const stopCamera = useCallback(() => {
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current);
-      animationFrameRef.current = null;
-    }
+    // if (animationFrameRef.current) {
+    //   cancelAnimationFrame(animationFrameRef.current);
+    //   animationFrameRef.current = null;
+    // }
 
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => {
@@ -63,7 +65,7 @@ export function useCamera({ facingMode = 'user', onFrame }: UseCameraOptions = {
       }
     }
 
-    animationFrameRef.current = requestAnimationFrame(processLoop);
+    // animationFrameRef.current = requestAnimationFrame(processLoop);
   }, [onFrame]);
 
   // Start camera
@@ -88,14 +90,29 @@ export function useCamera({ facingMode = 'user', onFrame }: UseCameraOptions = {
           console.log('videoRef.current.play error', err);
         }
         setIsStreaming(true);
-        animationFrameRef.current = requestAnimationFrame(processLoop);
+        //animationFrameRef.current = requestAnimationFrame(processLoop);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Camera error:', err);
-      setError(err.message || 'Failed to access camera');
+      setError(err instanceof Error ? err.message : 'Failed to access camera');
       stopCamera();
     }
-  }, [facingMode, processLoop, stopCamera]);
+  }, [facingMode, stopCamera]);
+
+   useEffect(() => {
+    let intervalId: ReturnType<typeof setInterval> | null = null;
+    if (isStreaming) {
+      intervalId = setInterval(() => {
+        processLoop();
+      }, 400);
+    }
+
+    return () => {
+      if (intervalId !== null) {
+        clearInterval(intervalId);
+      }
+    };
+  }, [isStreaming, processLoop]);
 
   // Cleanup on page navigation / unmount OR when tab goes to background
   useEffect(() => {
