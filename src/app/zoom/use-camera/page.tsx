@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { observer } from 'mobx-react-lite';
 import { detectFaceAndHands } from '@/utils/utils';
-import styles from './use_camera.module.css';
+import styles from './CameraCapture.module.css';
 import { useCamera } from '@/components/hooks/useCamera';
 import { useMobxStore } from '@/store/mobx/useMobxStore';
 import LoadingIndicator from '@/components/loading/LoadingIndicator';
@@ -85,7 +85,7 @@ const UseCamera = () => {
       cropHeight
     );
 
-    setCapturedImage(canvas.toDataURL("image/png"));
+    // setCapturedImage(canvas.toDataURL("image/png"));
     resetCountdown();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetCountdown]);
@@ -198,10 +198,12 @@ const UseCamera = () => {
     resetCountdown();
   };
 
+  const statusColorClass = hasError ? styles.valid : styles.invalid;
+
   return (
-    <div className={styles.wrapper}>
+    <main className={styles.container}>
       {/* {error && <p className={styles.error}>{error}</p>} */}
-      <h1 className="text-2xl mb-4">Photo capture with Mediapipe</h1>
+      <h1>Photo capture</h1>
 
       {loading && (
         <div style={{ height: '40vh' }}>
@@ -211,7 +213,7 @@ const UseCamera = () => {
       <p className={`${styles.instruction}`}>
         Align your face inside the frame. Model loading time: {mediapipeStore.timeToLoadMediaPipe}
       </p>
-      <div className={styles.mediaContainer}>
+      <div className={styles.cameraWrapper}>
           <video
             ref={videoRefCallback}
             onLoadedMetadata={handleLoadedMetadata}
@@ -224,55 +226,55 @@ const UseCamera = () => {
           />
         {/* Dark overlay with transparent cutout */}
         <div className={styles.overlay}>          
-          <p className={`${styles.instruction} ${hasError ? styles['text-red-500'] : styles['text-green-500']}`}>
+          <p className={`${styles.instructionText} ${statusColorClass}`}> 
             {faceDetectionResult} 
           </p>
-          <div ref={frameRef} className={`${styles.faceCutout} ${hasError ? styles['border-red-500'] : styles['border-green-500']}`}>
+          <div ref={frameRef} className={`${styles.frame} ${statusColorClass}`}>
              {/* Center Crosshair */}
-            <div className={`${styles.crosshairVertical} ${hasError ? styles['border-red-500'] : styles['border-green-500']}`}/>
-            <div className={`${styles.crosshairHorizontal} ${hasError ? styles['border-red-500'] : styles['border-green-500']}`}/>
+            <div className={`${styles.crosshairVertical} ${statusColorClass}`}/>
+            <div className={`${styles.crosshairHorizontal} ${statusColorClass}`}/>
             {/* Countdown Overlay */}
             {countdown !== null && (
               <div className={styles.countdownBadge}>{countdown}</div>
             )}
           </div>  
-          <div className={styles.controlsContainer}>
-            <div className={styles.sliderRow}>
-              <label htmlFor="zoom-slider" className={styles.zoomLabel}>
-                Zoom: {zoom.toFixed(2)}x
-              </label>
-              <input
-                id="zoom-slider"
-                type="range"
-                min="0.75"
-                max="1"
-                step="0.05"
-                value={zoom}
-                onChange={(e) => setZoom(parseFloat(e.target.value))}
-                className={styles.zoomSlider}
-              />
-            </div>
-            <div className={styles.buttonGroup}>   
-              <button onClick={handleRetake} className={styles.captureButton}>
-                Retake photo
-              </button>
-              <button type="button" onClick={handleNavToNext} className={styles.nextButton}>
-                Next
-              </button>
-            </div>
+          
+          <div className={styles.zoomRow}>
+            <label htmlFor="zoom-slider" className={styles.zoomLabel}>
+              Zoom: {zoom.toFixed(2)}x
+            </label>
+            <input
+              id="zoom-slider"
+              type="range"
+              min="0.75"
+              max="1"
+              step="0.05"
+              value={zoom}
+              onChange={(e) => setZoom(parseFloat(e.target.value))}
+              className={styles.zoomSlider}
+            />
           </div>
-          {/* <canvas ref={canvasRefCallback} className={styles.canvas} /> */}
-          <canvas ref={canvasRefCallback} style={{ display: 'none' }} />
         </div>
       </div>
-       {/* Optional Thumbnail Preview */}
+      <div className={styles.buttonRow}>   
+        <button onClick={handleRetake} className={styles.captureBtn}>
+          Retake photo
+        </button>
+        <button type="button" onClick={handleNavToNext} disabled={!capturedImage} className={styles.nextBtn}>
+          Next
+        </button>
+      </div>
+      
+      {/* <canvas ref={canvasRefCallback} className={styles.canvas} /> */}
+      <canvas ref={canvasRefCallback} style={{ display: 'none' }} />
+      {/* Optional Thumbnail Preview */}
       {capturedImage && (
         <div className={styles.previewBox}>
-          <p>Captured Preview:</p>
+          <span>Captured Preview:</span>
           <img src={capturedImage} alt="Captured" className={styles.previewImg} />
         </div>
       )}
-    </div>
+    </main>
   );
 };
 export default observer(UseCamera);

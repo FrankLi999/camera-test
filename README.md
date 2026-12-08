@@ -76,3 +76,8 @@ use <i>React context</i> store keep track Google mediapipe status
 - Firefox url to test Camera - getUserMedia
 
   [gUM Test Page](https://mozilla.github.io/webrtc-landing/gum_test.html)
+
+
+## UI
+
+nextjs sample code, photo capture from browser camera, video element can be zoom out, there is fixed size round rectangle frame overlay over the video element, the overlay frame size does not change when video element zooms out, no tailwind, camera in mirror mode, zoom out slider is inside the overlay area under the rectange frame, there is a next button at the side of capture button, zoom lable and zoom slider in one line, inside the rectangle frame, there is a crossed dotted veritical and horizontal line cross at the center, it process videoframe every 400ms, is no error, frame border and instructions are in green, otherwise in red. run well on both mobile and desktop browsers, verticallu scrollable
