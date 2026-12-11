@@ -104,7 +104,7 @@ export function useCamera({ videoRef, canvasRef, facingMode = 'user', onFrame }:
     if (isStreaming) {
       intervalId = setInterval(() => {
         processLoop();
-      }, 400);
+      }, 1500);
     }
 
     return () => {

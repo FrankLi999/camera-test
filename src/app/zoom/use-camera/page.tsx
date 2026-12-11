@@ -87,6 +87,7 @@ const UseCamera = () => {
 
     // setCapturedImage(canvas.toDataURL("image/png"));
     resetCountdown();
+    stopCamera();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetCountdown]);
 
@@ -196,6 +197,7 @@ const UseCamera = () => {
   const handleRetake = () => {
     setCapturedImage(null);
     resetCountdown();
+    startCamera();
   };
 
   const statusColorClass = hasError ? styles.valid : styles.invalid;
@@ -260,7 +262,8 @@ const UseCamera = () => {
         <button onClick={handleRetake} className={styles.captureBtn}>
           Retake photo
         </button>
-        <button type="button" onClick={handleNavToNext} disabled={!capturedImage} className={styles.nextBtn}>
+        {/* <button type="button" onClick={handleNavToNext} disabled={!capturedImage} className={styles.nextBtn}> */}
+        <button type="button" onClick={handleNavToNext} className={styles.nextBtn}>
           Next
         </button>
       </div>

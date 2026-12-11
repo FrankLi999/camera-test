@@ -200,7 +200,7 @@ const classifyPose = (pitch: number, yaw: number, roll: number): string => {
   if (roll > 15) actions.push("Tilting Right");
   else if (roll < -15) actions.push("Tilting Left");
 
-  return actions.length > 0 ? actions.join(" + ") : "Facing Straight";
+  return actions.length > 0 ? `${actions.join(" + ")} ❌`: "Facing Straight✅";
 }
 
 export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, video: HTMLVideoElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
@@ -229,15 +229,15 @@ export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, vid
       } else if (lookDown > 0.028) {
         gazing = "Down❌"
       }
-      console.log("------ gazing: ${gazing}. l: ${lookLeft}. r: ${lookRight}. u: ${lookUp}. d: ${lookDown}")
+      console.log(`------ gazing: ${gazing}. l: ${lookLeft}. r: ${lookRight}. u: ${lookUp}. d: ${lookDown}`);
       // if (Math.abs(horiz) > 0.25) setDirection(horiz > 0 ? "Left" : "Right");
       // else if (Math.abs(vert) > 0.25) setDirection(vert > 0 ? "Up" : "Down");
       // else setDirection("Center");
-      const isSmile = (val("mouthSmileLeft") ?? 0 > 0.05) || (val("mouthSmileRight") ?? 0 > 0.05);
-      const mouthOpen = (val("jawOpen") ?? 0 > 0.15)
-      const eyeBrowActive = (val("browDownLeft") ?? 0 > 0.15) || (val("browDownRight") ?? 0 > 0.15)
+      const isSmile = (val("mouthSmileLeft") ?? 0) > 0.05 || (val("mouthSmileRight") ?? 0) > 0.05 as boolean;
+      const mouthOpen = (val("jawOpen") ?? 0) > 0.15
+      const eyeBrowActive = (val("browDownLeft") ?? 0 )> 0.15 || (val("browDownRight") ?? 0) > 0.15
       if (isSmile || mouthOpen || eyeBrowActive) {
-        expression = `isSmile: ${isSmile}. mouthOpen: ${mouthOpen}. eyeBrowActive: ${eyeBrowActive}❌`;
+        expression = `isSmile: ${isSmile}. mouthOpen: ${mouthOpen}. eyeBrowActive: ${eyeBrowActive} ❌`;
       }
       console.log("============ expression:", expression);
     }
@@ -252,14 +252,14 @@ export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, vid
     } else if (roll1 > 2) {
       tilting = "right";
     }
-    let turning = "";
+    let turning = "✅";
     if (yaw1 < -2) {
       turning = "right❌"
     } else if (yaw1 > 2) {
       turning = "left❌";
     }
 
-    let pitching = "";
+    let pitching = "✅";
     if (pitch1 < -6) {
       pitching = "up❌"
     } else if (pitch1 > 6) {
@@ -267,9 +267,9 @@ export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, vid
     }
 
     // Number(pitch.toFixed(2))
-    console.log(`-------pose: ${direction}. ${pitch.toFixed(2)}. roll: ${roll.toFixed(2)}. yaw: ${yaw.toFixed(2)}`); 
+    console.log(`-------head pose: ${direction}. up/down: ${pitch.toFixed(2)}. tilting: ${roll.toFixed(2)}. turning: ${yaw.toFixed(2)}`); 
 
-    console.log(`pose 1: ${pitch1.toFixed(2)}/${pitching}. roll: ${roll1.toFixed(2)}/${tilting}. yaw: ${yaw1.toFixed(2)}/${turning}`); 
+    console.log(`-------head pose 1: up/down: ${pitch1.toFixed(2)}/${pitching}. tilting: ${roll1.toFixed(2)}/${tilting}. turning: ${yaw1.toFixed(2)}/${turning}`); 
     
 
     return `${gazing}. direction:${direction}, pitching: ${pitching}, tilting: ${tilting}, turning: ${turning}. expression: ${expression} `;
@@ -333,7 +333,7 @@ export const checkShoulder = (poseLandmarker: PoseLandmarker | null | undefined,
 
     const isLevel1 = levelDiff < 0.05;
     const isFacingForward1 = depthDiff < 0.15;
-
+    const isSquare1 = isLevel1 && isFacingForward1;
     // 1. Roll (Tilt) in 2D image plane
     const dxImg = Math.abs(leftImg.x - rightImg.x);
     const dyImg = Math.abs(leftImg.y - rightImg.y);
@@ -351,7 +351,7 @@ export const checkShoulder = (poseLandmarker: PoseLandmarker | null | undefined,
     const isFacingForward = yawAngleDeg <= 12;
     const isSquare = isLevel && isFacingForward;
 
-    console.log(`Pose is square: ${isSquare}. isLevel1: ${isLevel1}, isFacingForward1: ${isFacingForward1}. yawAngleDeg: ${yawAngleDeg}. tiltAngleDeg: ${tiltAngleDeg} `);
+    console.log(`--------Shoulder pose. isSquare: ${isSquare}. isSquare1: ${isSquare1}, isLevel1: ${levelDiff}/${isLevel1}, isFacingForward1: ${depthDiff}/${isFacingForward1}. yawAngleDeg: ${yawAngleDeg}/${isFacingForward}. tiltAngleDeg: ${tiltAngleDeg}/${isLevel} `);
     if (isSquare) {
       return "Shoulders are square-on ✅";
     } else if (!isLevel) {
@@ -391,6 +391,6 @@ export const detectFaceAndHandsAndShoulder = (faceLandmarker: FaceLandmarker | n
   const endLoopTime = performance.now();
   const elapsed = (endLoopTime - startLoopTime) / 1000;
   const isNotValid = livenessResult?.includes('❌')  || handResult?.includes('❌') as boolean;
-  // console.log('Current time:', new Date().toLocaleTimeString(), `Face and Hand Detection Time: ${elapsed.toFixed(2)} ms. Hand Result: ${handResult}`);
+  console.log('*****************************Current time:', new Date().toLocaleTimeString(), `Time Spent to run three models: ${elapsed.toFixed(2)} ms. Hand Result: ${handResult}`);
   return { livenessResult, handResult, poseResult, isNotValid, elapsed };
 }
