@@ -138,6 +138,71 @@ export const loadGoogleMediapipe = async () => {
 };
 
 
+// Convert MediaPipe's column-major 4x4 transformation matrix to Euler angles (degrees)
+const matrixToEuler = (m: number[]): { pitch: number; yaw: number; roll: number; pitch1: number; yaw1: number; roll1: number } => {
+  // Rotation matrix elements (column-major: m[col * 4 + row])
+  // [m0, m4, m8,  m12]
+  // [m1, m5, m9,  m13]
+  // [m2, m6, m10, m14]
+  // [m3, m7, m11, m15]
+  const r00 = m[0], r10 = m[1], r20 = m[2]; //column1
+  const r01 = m[4], r11 = m[5], r21 = m[6]; // //column1
+  const r02 = m[8], r12 = m[9], r22 = m[10]; // //column3
+
+  const sy = Math.sqrt(r00 * r00 + r10 * r10); // 0, 1
+  const singular = sy < 1e-6;
+
+  let pitch: number, yaw: number, roll: number;
+
+  if (!singular) {
+    pitch = Math.atan2(r21, r22);    //6, 10
+    yaw = Math.atan2(-r20, sy);      // -2 
+    roll = Math.atan2(r10, r00);     // 1, 0
+  } else {
+    pitch = Math.atan2(-r12, r11); // -9, 5
+    yaw = Math.atan2(-r20, sy);    // 2
+    roll = 0;
+  }
+
+  // const toDeg = 180 / Math.PI;
+  const toDeg =  (rad: number) => Math.round((rad * 180) / Math.PI);
+  // https://medium.com/@susanne.thierfelder/head-pose-estimation-with-mediapipe-and-opencv-in-javascript-c87980df3acb
+  const toDeg1 =  (rad: number) => (rad * 180) / Math.PI;
+    
+  const roll1 = toDeg1(Math.atan2(-r12, r22));
+  const yaw1 = toDeg1(Math.atan2(r02, Math.sqrt(r00 * r00 + r01 * r01)));
+  const pitch1 = toDeg1(Math.atan2(-r01, r00));
+
+  return {
+    // pitch: Math.round(pitch * toDeg),
+    // yaw: Math.round(yaw * toDeg),
+    // roll: Math.round(roll * toDeg),
+
+    pitch: toDeg(pitch),
+    yaw: toDeg(yaw),
+    roll: toDeg(roll),
+    roll1, 
+    yaw1,
+    pitch1
+  };
+}
+
+const classifyPose = (pitch: number, yaw: number, roll: number): string => {
+  const actions: string[] = [];
+
+  // Note: Signs may invert depending on whether your video feed is mirrored
+  if (yaw > 15) actions.push("Turning Left");
+  else if (yaw < -15) actions.push("Turning Right");
+
+  if (pitch > 15) actions.push("Facing Down");
+  else if (pitch < -15) actions.push("Facing Up");
+
+  if (roll > 15) actions.push("Tilting Right");
+  else if (roll < -15) actions.push("Tilting Left");
+
+  return actions.length > 0 ? actions.join(" + ") : "Facing Straight";
+}
+
 export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, video: HTMLVideoElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
   if (!faceLandmarker) { return null;}
   const results = faceLandmarker.detectForVideo(video, performance.now());
@@ -145,9 +210,10 @@ export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, vid
   if (results?.faceLandmarks.length === 1) {
     // --- ANTI-SPOOFING LOGIC ---
     // Analyze depth: Real faces have variance in z-axis, 2D photos do not.
-    const landmarks = results.faceLandmarks[0]; //478 points
+    
     const categories = results.faceBlendshapes?.[0]?.categories;
     let gazing = "Center✅";
+    let expression = "Neutral✅";
     if (categories) {
       const val = (k: string) => categories.find((c) => c.categoryName === k)?.score ?? 0;
       const lookLeft = (val("eyeLookOutLeft") + val("eyeLookInRight")) / 2;
@@ -167,19 +233,46 @@ export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, vid
       // if (Math.abs(horiz) > 0.25) setDirection(horiz > 0 ? "Left" : "Right");
       // else if (Math.abs(vert) > 0.25) setDirection(vert > 0 ? "Up" : "Down");
       // else setDirection("Center");
+      const isSmile = (val("mouthSmileLeft") ?? 0 > 0.05) || (val("mouthSmileRight") ?? 0 > 0.05);
+      const mouthOpen = (val("jawOpen") ?? 0 > 0.15)
+      const eyeBrowActive = (val("browDownLeft") ?? 0 > 0.15) || (val("browDownRight") ?? 0 > 0.15)
+      if (isSmile || mouthOpen || eyeBrowActive) {
+        expression = `isSmile: ${isSmile}. mouthOpen: ${mouthOpen}. eyeBrowActive: ${eyeBrowActive}❌`;
+      }
+      console.log("============ expression:", expression);
     }
-    // const zDepth = landmarks.map((l) => l.z);
-    // const maxZ = Math.max(...zDepth);
-    // const minZ = Math.min(...zDepth);
-    // const depthDifference = maxZ - minZ;
-    // if (depthDifference > 0.05) {
-    //   // console.log('isRealFace: Real Face Detected ✅');
-    //   return `Real face detected ✅`;
-    // } else {
-    //   // console.log('isRealFace: Spoof Attempt: 2D Photo Detected ❌');
-    //   return 'Spoof attempt: 2D photo detected ❌';
-    // }
-    return `${gazing}`;
+    // const landmarks = results.faceLandmarks[0]; //478 points
+    const matrix = results.facialTransformationMatrixes[0].data; //478 points
+    const { pitch, yaw, roll, roll1, yaw1, pitch1 } = matrixToEuler(Array.from(matrix));
+    const direction = classifyPose(pitch, yaw, roll);
+    
+    let tilting = "✅";
+    if (roll1 < -2) {
+      tilting = "left"
+    } else if (roll1 > 2) {
+      tilting = "right";
+    }
+    let turning = "";
+    if (yaw1 < -2) {
+      turning = "right❌"
+    } else if (yaw1 > 2) {
+      turning = "left❌";
+    }
+
+    let pitching = "";
+    if (pitch1 < -6) {
+      pitching = "up❌"
+    } else if (pitch1 > 6) {
+      pitching = "down❌";
+    }
+
+    // Number(pitch.toFixed(2))
+    console.log(`-------pose: ${direction}. ${pitch.toFixed(2)}. roll: ${roll.toFixed(2)}. yaw: ${yaw.toFixed(2)}`); 
+
+    console.log(`pose 1: ${pitch1.toFixed(2)}/${pitching}. roll: ${roll1.toFixed(2)}/${tilting}. yaw: ${yaw1.toFixed(2)}/${turning}`); 
+    
+
+    return `${gazing}. direction:${direction}, pitching: ${pitching}, tilting: ${tilting}, turning: ${turning}. expression: ${expression} `;
   } else if (!results || results?.faceLandmarks.length === 0) {
     // console.log('isRealFace: No Face Detected');
     return 'No face detected. ❌'
