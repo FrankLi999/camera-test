@@ -23,6 +23,6 @@ export const GOOGLE_MEDIAPIPE_FACE_LANDMARKER_URL = '/models/mediapipe/face_land
 // export const GOOGLE_MEDIAPIPE_FACE_LANDMARKER_URL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 export const GOOGLE_MEDIAPIPE_HANDLE_LANDMARKER_URL = '/models/mediapipe/hand_landmarker.task';
 // export const GOOGLE_MEDIAPIPE_HANDLE_LANDMARKER_URL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
-
+export const GOOGLE_MEDIAPIPE_POSE_LANDMARKER_URL = '/models/mediapipe/pose_landmarker_lite.task';
 export const ERROR_ENABLE_CAMERA_PERMISSION_MSG = 'Please Enable Camera Permission';
 export const ERROR_NO_CAMERA_DEVICE_AVAILABLE_MSG = 'No Camera Device Available';

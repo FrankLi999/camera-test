@@ -1,0 +1,200 @@
+.container {
+  min-height: 100vh;
+  width: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 16px 48px;
+  box-sizing: border-box;
+  background-color: #121212;
+  color: #ffffff;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.cameraWrapper {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: 520px;
+  background-color: #000;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center center;
+  transition: transform 0.08s ease-out;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none; /* Allows clicks to pass through except on controls */
+  padding: 16px;
+}
+
+.instructionText {
+  margin: 0 0 14px 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.65);
+  padding: 6px 14px;
+  border-radius: 20px;
+  transition: color 0.2s ease;
+}
+
+/* Countdown Number Display */
+.countdownBadge {
+  position: absolute;
+  left: 96px;
+  top: 102px;
+  z-index: 12;
+  font-size: 96px;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+}
+
+/* Fixed-size rounded rectangle frame */
+.frame {
+  position: relative;
+  width: 260px;
+  height: 320px;
+  border-radius: 24px;
+  border: 3px solid #ef4444;
+  /* Darkens everything outside the frame */
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  transition: border-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+/* Dynamic Validation Colors */
+.valid {
+  color: #22c55e;
+  border-color: #22c55e;
+}
+
+.invalid {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+/* Dotted Crosshairs */
+.crosshairHorizontal {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 0;
+  border-top: 2px dotted rgba(255, 255, 255, 0.75);
+  transform: translateY(-50%);
+}
+
+.crosshairVertical {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 100%;
+  border-left: 2px dotted rgba(255, 255, 255, 0.75);
+  transform: translateX(-50%);
+}
+
+/* Zoom Label + Slider in one line under the frame */
+.zoomRow {
+  pointer-events: auto; /* Re-enable touch/click on slider */
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  width: 260px;
+  margin-top: 16px;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 8px 12px;
+  border-radius: 12px;
+  z-index: 2;
+}
+
+.zoomLabel {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #f3f4f6;
+}
+
+.zoomSlider {
+  flex: 1;
+  accent-color: #22c55e;
+  cursor: pointer;
+  height: 24px; /* Larger touch target for mobile */
+}
+
+/* Capture & Next Buttons side-by-side */
+.buttonRow {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 16px;
+}
+
+.captureBtn,
+.nextBtn {
+  flex: 1;
+  padding: 14px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.captureBtn {
+  background-color: #22c55e;
+  color: #052e16;
+}
+
+.nextBtn {
+  background-color: #3b82f6;
+  color: #ffffff;
+}
+
+.captureBtn:disabled,
+.nextBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.captureBtn:active:not(:disabled),
+.nextBtn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.previewBox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.previewImg {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #4b5563;
+}

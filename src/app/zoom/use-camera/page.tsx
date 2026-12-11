@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { observer } from 'mobx-react-lite';
-import { detectFaceAndHands } from '@/utils/utils';
+import { detectFaceAndHandsAndShoulder } from '@/utils/utils';
 import styles from './CameraCapture.module.css';
 import { useCamera } from '@/components/hooks/useCamera';
 import { useMobxStore } from '@/store/mobx/useMobxStore';
@@ -93,10 +93,10 @@ const UseCamera = () => {
   // Custom frame processor: Convert video frame to Grayscale
   const handleFrame = useCallback(
     (ctx: CanvasRenderingContext2D, video: HTMLVideoElement, canvas: HTMLCanvasElement) => {
-      const detectionResult = detectFaceAndHands(mediapipeStore.faceLandmarker, mediapipeStore.handLandmarker, video, canvas, ctx);
+      const detectionResult = detectFaceAndHandsAndShoulder(mediapipeStore.faceLandmarker, mediapipeStore.handLandmarker, mediapipeStore.poseLandmarker, video, canvas, ctx);
       if (detectionResult) {
-        const { livenessResult, handResult, isNotValid, elapsed } = detectionResult;        
-        const faceDetectionResult = `Face and Hand Detection Time: ${elapsed.toFixed(2)} ms. Liveness Result: ${livenessResult}. Hand Result: ${handResult}`;
+        const { livenessResult, handResult, poseResult, isNotValid, elapsed } = detectionResult;        
+        const faceDetectionResult = `Face and Hand Detection Time: ${elapsed.toFixed(2)} ms. Liveness: ${livenessResult}. Hand: ${handResult}. Pose: ${poseResult}`;
         setFaceDetectionResult(() => faceDetectionResult);
         if (isNotValid !== hasError) {
           setHasError(() => isNotValid);

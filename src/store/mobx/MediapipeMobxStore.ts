@@ -1,11 +1,12 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { loadGoogleMediapipe, MediapipeModelStatus } from '@/utils/utils';
-import { FaceLandmarker, HandLandmarker } from '@mediapipe/tasks-vision';
+import { FaceLandmarker, HandLandmarker, PoseLandmarker } from '@mediapipe/tasks-vision';
 
 export class MediapipeMobxStore {
   mediapipeStatus: MediapipeModelStatus = 'not_loaded';
   faceLandmarker: FaceLandmarker | null = null;
   handLandmarker: HandLandmarker | null = null;
+  poseLandmarker: PoseLandmarker | null = null;
   timeToLoadMediaPipe = 0;
   constructor() {
     makeAutoObservable(this);
@@ -21,10 +22,11 @@ export class MediapipeMobxStore {
     });
 
     try {
-      const { faceLandmarker, handLandmarker, elapsed } = await loadGoogleMediapipe();
+      const { faceLandmarker, handLandmarker, poseLandmarker, elapsed } = await loadGoogleMediapipe();
       runInAction(() => {
         this.faceLandmarker = faceLandmarker;
         this.handLandmarker = handLandmarker;
+        this.poseLandmarker = poseLandmarker;
         this.timeToLoadMediaPipe = elapsed;
         this.mediapipeStatus = 'ready';
         console.log('Current time:', new Date().toLocaleTimeString(), '=== moboxStore.loadMediapipe. Model loaded');
