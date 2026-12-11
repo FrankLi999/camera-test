@@ -52,8 +52,9 @@ export default function FaceLivenessDetectorSampleClient() {
   }
 
   function continueFaceLivenessDetector() {
-    console.log('>>>>>>>>> azure liveness result view, nav to /mobx/use-camera');
-    router.push('/mobx/use-camera');
+    console.log('>>>>>>>>> azure liveness result view, nav to /zoom/use-camera');
+    // router.push('/mobx/use-camera');
+    router.push('/zoom/use-camera');
     setLivenessDetectorState('LivenessDetector');
     setVerifyImage(undefined);
   }

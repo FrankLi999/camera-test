@@ -25,6 +25,7 @@ const UseCamera = () => {
   // Refs for interval tracking without stale closures
   const consecutiveValidRef = useRef<number>(0);
   const countdownTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const stopCameraRef = useRef<(() => void) | null>(null);
   // const FRAME_WIDTH = 600;
   // const FRAME_HEIGHT = 800;
 
@@ -87,8 +88,7 @@ const UseCamera = () => {
 
     // setCapturedImage(canvas.toDataURL("image/png"));
     resetCountdown();
-    stopCamera();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    stopCameraRef.current?.();
   }, [resetCountdown]);
 
   // Custom frame processor: Convert video frame to Grayscale
@@ -132,6 +132,12 @@ const UseCamera = () => {
     onFrame: handleFrame,
   });
 
+  useEffect(() => {
+    if (stopCamera) {
+      stopCameraRef.current = stopCamera
+    }
+  },[stopCamera]);
+  
   useEffect(() => {
     console.log('Current time:', new Date().toLocaleTimeString(), ">>>>>>zoom use camera >>>>>> mediapipeStatus: ", mediapipeStore.mediapipeStatus, "isStreaming: ", isStreaming);
     if (mediapipeStore.mediapipeStatus === 'ready' && isStreaming) {
@@ -192,13 +198,14 @@ const UseCamera = () => {
       clearInterval(countdownTimerRef.current);
     }
     router.push('/zoom/use-camera2');
+    // router.push('/azure-liveness');
   };
 
-  const handleRetake = () => {
+  const handleRetake = useCallback(() => {
     setCapturedImage(null);
     resetCountdown();
-    startCamera();
-  };
+    void startCamera();
+  }, [startCamera, resetCountdown, setCapturedImage]);;
 
   const statusColorClass = hasError ? styles.valid : styles.invalid;
 

@@ -222,11 +222,11 @@ export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, vid
       const lookDown = (val("eyeLookDownLeft") + val("eyeLookDownRight")) / 2;      
       if (lookLeft > 0.15) {
         gazing = "Left"
-      } else if (lookRight > 0.08) {
+      } else if (lookRight > 0.085) { //0.08
         gazing = "Right❌"
-      } else if (lookUp > 0.085) {
+      } else if (lookUp > 0.15) { //0.085
         gazing = "Up❌"
-      } else if (lookDown > 0.028) {
+      } else if (lookDown > 0.025) {
         gazing = "Down❌"
       }
       console.log(`------ gazing: ${gazing}. l: ${lookLeft}. r: ${lookRight}. u: ${lookUp}. d: ${lookDown}`);
@@ -247,21 +247,22 @@ export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, vid
     const direction = classifyPose(pitch, yaw, roll);
     
     let tilting = "✅";
-    if (roll1 < -2) {
-      tilting = "left"
-    } else if (roll1 > 2) {
-      tilting = "right";
+    // mirrow mode
+    if (roll1 < -4) { // should be -2
+      tilting = "right ❌"
+    } else if (roll1 > 4) { //should be 2
+      tilting = "left ❌";
     }
     let turning = "✅";
-    if (yaw1 < -2) {
-      turning = "right❌"
-    } else if (yaw1 > 2) {
-      turning = "left❌";
+    if (yaw1 < -4) { // // should be -2
+      turning = "right ❌"
+    } else if (yaw1 > 4) { //should be 2
+      turning = "left ❌";
     }
 
     let pitching = "✅";
     if (pitch1 < -6) {
-      pitching = "up❌"
+      pitching = "up ❌"
     } else if (pitch1 > 6) {
       pitching = "down❌";
     }
