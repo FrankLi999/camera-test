@@ -289,10 +289,10 @@ export const handDetected = (handLandmarker: HandLandmarker | null | undefined, 
     // Example: log the 21 normalized 3D landmarks for the first detected hand
     // console.log("Hand 0 Landmarks:", results.landmarks[0]);
     // console.log("Handedness:", results.handedness[0]);
-    return `Hand Detected ✅. Count: ${count}`;
+    return `Hand Detected ❌. Count: ${count}`;
 } else {
     // console.log('handDetected: No Hands Detected');
-    return 'No Hands Detected ❌'
+    return 'No Hands Detected ✅'
   }
 }
 
