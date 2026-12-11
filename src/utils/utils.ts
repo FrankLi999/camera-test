@@ -219,15 +219,18 @@ export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, vid
       const lookLeft = (val("eyeLookOutLeft") + val("eyeLookInRight")) / 2;
       const lookRight = (val("eyeLookInLeft") + val("eyeLookOutRight")) / 2;
       const lookUp = (val("eyeLookUpLeft") + val("eyeLookUpRight")) / 2;
-      const lookDown = (val("eyeLookDownLeft") + val("eyeLookDownRight")) / 2;      
-      if (lookLeft > 0.15) {
-        gazing = "Left"
+      const lookDown = (val("eyeLookDownLeft") + val("eyeLookDownRight")) / 2;    
+      const openClose =   (val("eyeBlinkLeft") + val("eyeBlinkRight")) / 2;   
+      if (openClose > 0.5) {
+        gazing = "Closed ❌";
+      } if (lookLeft > 0.15) {
+        gazing = "Left ❌"
       } else if (lookRight > 0.085) { //0.08
-        gazing = "Right❌"
+        gazing = "Right ❌"
       } else if (lookUp > 0.15) { //0.085
-        gazing = "Up❌"
+        gazing = "Up ❌"
       } else if (lookDown > 0.025) {
-        gazing = "Down❌"
+        gazing = "Down ❌"
       }
       console.log(`------ gazing: ${gazing}. l: ${lookLeft}. r: ${lookRight}. u: ${lookUp}. d: ${lookDown}`);
       // if (Math.abs(horiz) > 0.25) setDirection(horiz > 0 ? "Left" : "Right");
