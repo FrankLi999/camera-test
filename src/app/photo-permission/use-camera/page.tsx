@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FaceLandmarker, HandLandmarker } from '@mediapipe/tasks-vision';
-import { detectFaceAndHands, isMobileDevice, loadGoogleMediapipe } from '@/utils/utils';
+import { analysisFaceAndHands, isMobileDevice, loadGoogleMediapipe } from '@/utils/utils';
 import styles from './use_camera.module.css';
 import { useCamera } from '@/components/hooks/useCamera';
 import LoadingIndicator from '@/components/loading/LoadingIndicator';
@@ -22,7 +22,7 @@ const UseCamera = () => {
   // Custom frame processor: Convert video frame to Grayscale
   const handleFrame = useCallback(
     (ctx: CanvasRenderingContext2D, video: HTMLVideoElement, canvas: HTMLCanvasElement) => {
-      const detectionResult = detectFaceAndHands(faceLandmarkerRef.current, handLandmarkerRef.current, video, canvas, ctx);
+      const detectionResult = analysisFaceAndHands(faceLandmarkerRef.current, handLandmarkerRef.current, video, canvas, ctx);
       if (detectionResult) {
         const { livenessResult, handResult, elapsed } = detectionResult;        
         const faceDetectionResult = `Face and Hand Detection Time: ${elapsed.toFixed(2)} ms. Liveness Result: ${livenessResult}. Hand Result: ${handResult}`;

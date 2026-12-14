@@ -6,6 +6,7 @@ import {
   GOOGLE_MEDIAPIPE_WASM_BASE_URL,
 } from './Constants';
 import { FaceLandmarker, HandLandmarker, FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision';
+import { RefObject } from 'react';
 export type CAMERA_FACING_MODEL = 'user' | 'environment';
 export type MediapipeModelStatus = 'not_loaded' | 'loading' | 'ready' | 'error';
 export type FrameProcessingResult = {
@@ -372,7 +373,7 @@ export const checkShoulder = (poseLandmarker: PoseLandmarker | null | undefined,
 }
 
 
-export const detectFaceAndHands = (faceLandmarker: FaceLandmarker | null | undefined, handLandmarker: HandLandmarker | null | undefined,video: HTMLVideoElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): FrameProcessingResult => {
+export const analysisFaceAndHands = (faceLandmarker: FaceLandmarker | null | undefined, handLandmarker: HandLandmarker | null | undefined,video: HTMLVideoElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): FrameProcessingResult => {
   if (!handLandmarker || !faceLandmarker) { return {isNotValid: true, elapsed: 0, livenessResult: null, handResult: null};}
   const startLoopTime = performance.now();
   const livenessResult = checkFace(faceLandmarker, video, canvas, ctx);
@@ -385,7 +386,7 @@ export const detectFaceAndHands = (faceLandmarker: FaceLandmarker | null | undef
   return { livenessResult, handResult, isNotValid, elapsed };
 }
 
-export const detectFaceAndHandsAndShoulder = (faceLandmarker: FaceLandmarker | null | undefined, handLandmarker: HandLandmarker | null | undefined, poseLandmarker: PoseLandmarker | null | undefined, video: HTMLVideoElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): FrameProcessingResult => {
+export const analysisFaceAndHandsAndShoulder = (faceLandmarker: FaceLandmarker | null | undefined, handLandmarker: HandLandmarker | null | undefined, poseLandmarker: PoseLandmarker | null | undefined, video: HTMLVideoElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): FrameProcessingResult => {
   if (!handLandmarker || !faceLandmarker) { return {isNotValid: true, elapsed: 0, livenessResult: null, handResult: null};}
   const startLoopTime = performance.now();
   const livenessResult = checkFace(faceLandmarker, video, canvas, ctx);
@@ -398,3 +399,117 @@ export const detectFaceAndHandsAndShoulder = (faceLandmarker: FaceLandmarker | n
   console.log('*****************************Current time:', new Date().toLocaleTimeString(), `Time Spent to run three models: ${elapsed.toFixed(2)} ms. Hand Result: ${handResult}`);
   return { livenessResult, handResult, poseResult, isNotValid, elapsed };
 }
+
+export interface LightingStatus {
+  isValid: boolean;
+  message: string;
+  brightness: number;
+  glareRatio: number;
+  leftRightDiff: number;
+};
+
+export const analyzeLighting = (videoRef: RefObject<HTMLVideoElement> , analysisCanvasRef: RefObject<HTMLCanvasElement> ) => {
+    const video = videoRef.current;
+    const canvas = analysisCanvasRef.current;
+    if (!video || !canvas || video.readyState < 2) return;
+
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+
+    // Downsample to a small size for fast pixel analysis
+    const width = 160;
+    const height = 120;
+
+    // const sampleW = 320;
+    // const sampleH = 240;
+    canvas.width = width;
+    canvas.height = height;
+
+    // Draw current video frame
+    ctx.drawImage(video, 0, 0, width, height);
+
+    // Focus analysis on the center region (where the face/head sits inside the frame)
+    const roiX = Math.floor(width * 0.25);
+    const roiY = Math.floor(height * 0.15);
+    const roiW = Math.floor(width * 0.5);
+    const roiH = Math.floor(height * 0.7);
+
+    const imageData = ctx.getImageData(roiX, roiY, roiW, roiH).data;
+
+    // Focus analysis on the center region where the face/head sits (middle 50% width, 70% height)
+    // const roiX = Math.floor(sampleW * 0.25);
+    // const roiY = Math.floor(sampleH * 0.15);
+    // const roiW = Math.floor(sampleW * 0.5);
+    // const roiH = Math.floor(sampleH * 0.7);
+
+    // const imageData = ctx.getImageData(roiX, roiY, roiW, roiH);
+    // const data = imageData.data;
+
+    let totalLuminance = 0;
+    let blownOutPixels = 0;
+    let leftLuminance = 0;
+    let rightLuminance = 0;
+    let leftCount = 0;
+    let rightCount = 0;
+
+    const totalPixels = roiW * roiH;
+
+    for (let y = 0; y < roiH; y++) {
+      for (let x = 0; x < roiW; x++) {
+        const idx = (y * roiW + x) * 4;
+        const r = imageData[idx];
+        const g = imageData[idx + 1];
+        const b = imageData[idx + 2];
+
+        // Perceived luminance formula (Rec. 709)
+        const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+        totalLuminance += luminance;
+
+        // Check for harsh glare / overexposure
+        if (luminance > 245) {
+          blownOutPixels++;
+        }
+
+        // Track left vs. right side lighting balance to detect harsh side shadows
+        if (x < roiW / 2) {
+          leftLuminance += luminance;
+          leftCount++;
+        } else {
+          rightLuminance += luminance;
+          rightCount++;
+        }
+      }
+    }
+
+    const avgBrightness = totalLuminance / totalPixels;
+    const glareRatio = blownOutPixels / totalPixels;
+    const avgLeft = leftLuminance / leftCount;
+    const avgRight = rightLuminance / rightCount;
+    const leftRightDiff = Math.abs(avgLeft - avgRight);
+
+    // Thresholds tuned for ID / Driver's License compliance
+    let isValid = false;
+    let message = "Lighting is good. Hold still and capture.";
+
+    if (avgBrightness < 85) {
+      message = "Too dark. Move to a brighter area or face a light source.";
+    } else if (avgBrightness > 205) { // or 210
+      message = "Too bright. Reduce direct light behind or above you.";
+      // message = "Too bright. Avoid direct harsh light behind or in front of you.";
+    } else if (glareRatio > 0.08) { // or 0.045
+      message = "Harsh glare detected. Avoid direct reflections.";
+    } else if (leftRightDiff > 35) { //28
+      message = "Uneven lighting. Ensure both sides of your face are evenly lit.";
+    } else {
+      isValid = true;
+    }
+
+    return({
+      isValid,
+      message,
+      brightness: Math.round(avgBrightness),
+      glareRatio: Number((glareRatio * 100).toFixed(1)),
+      leftRightDiff: Math.round(leftRightDiff),
+    });
+  };

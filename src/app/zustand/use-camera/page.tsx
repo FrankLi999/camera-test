@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { isMobileDevice, detectFaceAndHands } from '@/utils/utils';
+import { isMobileDevice, analysisFaceAndHands } from '@/utils/utils';
 import styles from './use_camera.module.css';
 import { useCamera } from '@/components/hooks/useCamera';
 import { useZustandMediapipeStore } from '@/store/zustand/useZustandStore';
@@ -20,7 +20,7 @@ const UseCamera = () => {
   // Custom frame processor: Convert video frame to Grayscale
   const handleFrame = useCallback(
     (ctx: CanvasRenderingContext2D, video: HTMLVideoElement, canvas: HTMLCanvasElement) => {
-      const detectionResult = detectFaceAndHands(faceLandmarker, handLandmarker, video, canvas, ctx);
+      const detectionResult = analysisFaceAndHands(faceLandmarker, handLandmarker, video, canvas, ctx);
       if (detectionResult) {
         const { livenessResult, handResult, elapsed } = detectionResult;        
         const faceDetectionResult = `Face and Hand Detection Time: ${elapsed.toFixed(2)} ms. Liveness Result: ${livenessResult}. Hand Result: ${handResult}`;

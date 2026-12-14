@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { observer } from 'mobx-react-lite';
-import { detectFaceAndHandsAndShoulder } from '@/utils/utils';
+import { analysisFaceAndHandsAndShoulder, analyzeLighting } from '@/utils/utils';
 import styles from './CameraCapture.module.css';
 import { useCamera } from '@/components/hooks/useCamera';
 import { useMobxStore } from '@/store/mobx/useMobxStore';
@@ -15,6 +15,7 @@ const UseCamera = () => {
   const [hasError, setHasError] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const analysisCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [faceDetectionResult, setFaceDetectionResult] = useState('Checking...');
   const [videoAndCanvasElementLoaded, setVideoAndCanvasElementLoaded] = useState(false); // for iphone
@@ -94,7 +95,7 @@ const UseCamera = () => {
   // Custom frame processor: Convert video frame to Grayscale
   const handleFrame = useCallback(
     (ctx: CanvasRenderingContext2D, video: HTMLVideoElement, canvas: HTMLCanvasElement) => {
-      const detectionResult = detectFaceAndHandsAndShoulder(mediapipeStore.faceLandmarker, mediapipeStore.handLandmarker, mediapipeStore.poseLandmarker, video, canvas, ctx);
+      const detectionResult = analysisFaceAndHandsAndShoulder(mediapipeStore.faceLandmarker, mediapipeStore.handLandmarker, mediapipeStore.poseLandmarker, video, canvas, ctx);
       if (detectionResult) {
         const { livenessResult, handResult, poseResult, isNotValid, elapsed } = detectionResult;        
         const faceDetectionResult = `Face and Hand Detection Time: ${elapsed.toFixed(2)} ms. Liveness: ${livenessResult}. Hand: ${handResult}. Pose: ${poseResult}`;
@@ -180,6 +181,10 @@ const UseCamera = () => {
     }
   }, []);
 
+  // videoRef.current.onloadedmetadata = () => {
+  //   videoRef.current?.play();
+  //   setStreamReady(true);
+  // };
   
   const handleLoadedMetadata = () => {
     const video = videoRef.current;
@@ -189,7 +194,6 @@ const UseCamera = () => {
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
     }
-
   };
 
   const handleNavToNext = () => {
@@ -277,6 +281,7 @@ const UseCamera = () => {
       
       {/* <canvas ref={canvasRefCallback} className={styles.canvas} /> */}
       <canvas ref={canvasRefCallback} style={{ display: 'none' }} />
+      <canvas ref={analysisCanvasRef} style={{ display: "none" }} />
       {/* Optional Thumbnail Preview */}
       {capturedImage && (
         <div className={styles.previewBox}>
