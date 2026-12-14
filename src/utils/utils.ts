@@ -408,6 +408,15 @@ export interface LightingStatus {
   leftRightDiff: number;
 };
 
+//lighting uniformity, A recommended uniformity threshold is a coefficient of variation (CV) under 0.20 (20%), paired with a mean scene brightness 
+// between 80 and 210 (on a 0–255 scale) to avoid under- or over-exposure.
+const THRESHOLDS = {
+  MIN_BRIGHTNESS: 80,   // Below this is too dark (0-255 scale)
+  MAX_BRIGHTNESS: 210,  // Above this is blown out / overexposed
+  MAX_CV: 0.20,         // Max allowed Coefficient of Variation (20% deviation)
+  GRID_SIZE: 3,         // 3x3 grid
+};
+
 export const analyzeLighting = (videoRef: RefObject<HTMLVideoElement> , analysisCanvasRef: RefObject<HTMLCanvasElement> ) => {
     const video = videoRef.current;
     const canvas = analysisCanvasRef.current;
@@ -429,13 +438,19 @@ export const analyzeLighting = (videoRef: RefObject<HTMLVideoElement> , analysis
     ctx.drawImage(video, 0, 0, width, height);
 
     // Focus analysis on the center region (where the face/head sits inside the frame)
-    const roiX = Math.floor(width * 0.25);
-    const roiY = Math.floor(height * 0.15);
+    // const roiX = Math.floor(width * 0.25);
+    // const roiY = Math.floor(height * 0.15);
     const roiW = Math.floor(width * 0.5);
     const roiH = Math.floor(height * 0.7);
 
-    const imageData = ctx.getImageData(roiX, roiY, roiW, roiH).data;
+    const startX = Math.floor(width * 0.25);
+    const endX = Math.floor(width * 0.75);
+    const midX = Math.floor(width * 0.5);
+    const startY = Math.floor(height * 0.15);
+    const endY = Math.floor(height * 0.85);
 
+    // const imageData = ctx.getImageData(roiX, roiY, roiW, roiH).data;
+    const imageData  = ctx.getImageData(0, 0, width, height).data;
     // Focus analysis on the center region where the face/head sits (middle 50% width, 70% height)
     // const roiX = Math.floor(sampleW * 0.25);
     // const roiY = Math.floor(sampleH * 0.15);
@@ -451,12 +466,15 @@ export const analyzeLighting = (videoRef: RefObject<HTMLVideoElement> , analysis
     let rightLuminance = 0;
     let leftCount = 0;
     let rightCount = 0;
-
+    let edgeSum = 0, edgeCount = 0;
     const totalPixels = roiW * roiH;
 
-    for (let y = 0; y < roiH; y++) {
-      for (let x = 0; x < roiW; x++) {
-        const idx = (y * roiW + x) * 4;
+    // for (let y = 0; y < roiH; y++) {
+    //   for (let x = 0; x < roiW; x++) {
+    //     const idx = (y * roiW + x) * 4;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {        
+        const idx = (y * width + x) * 4;
         const r = imageData[idx];
         const g = imageData[idx + 1];
         const b = imageData[idx + 2];
@@ -464,20 +482,33 @@ export const analyzeLighting = (videoRef: RefObject<HTMLVideoElement> , analysis
         // Perceived luminance formula (Rec. 709)
         const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
-        totalLuminance += luminance;
+        // Standard: ITU-R BT.601 (formerly CCIR 601) in 1980s. Standard Definition Television (SDTV) and older CRT monitors
+        // 0.299 * r + 0.587 * g + 0.114 * b (BT.601 / SDTV)
+        // Where it is still used: Because it became the default standard for decades, it is still widely baked into legacy software, JPEG/YUV color space conversions, OpenCV (cv2.cvtColor(..., cv2.COLOR_BGR2GRAY)), and older web standards (like CSS filters).
 
-        // Check for harsh glare / overexposure
-        if (luminance > 245) {
-          blownOutPixels++;
+        // Standard: ITU-R BT.709 (and the sRGB standard).  In the 1990s for High Definition Television (HDTV) and modern digital displays (LCD, OLED) -- much highrt green, lower red and blue, 
+        // 0.2126 * r + 0.7152 * g + 0.0722 * b (BT.709 / sRGB / HDTV)
+        // Modern screens use different color primaries (specifically a much brighter, more saturated green primary), so the weights were adjusted to match human eye sensitivity to modern displays.
+        // Where it is used: Modern video (HD/4K), web graphics (sRGB), modern image processing pipelines, and accessibility contrast ratio calculations (WCAG).
+
+        const inCenterY = y >= startY && y <= endY;
+        if (inCenterY) {
+          totalLuminance += luminance;
+
+          // Check for harsh glare / overexposure
+          if (luminance > 245) {
+            blownOutPixels++;
+          }
         }
-
-        // Track left vs. right side lighting balance to detect harsh side shadows
-        if (x < roiW / 2) {
+        if (inCenterY && x >= startX && x < midX) {
           leftLuminance += luminance;
           leftCount++;
-        } else {
+        } else if (inCenterY && x >= midX && x <= endX) {
           rightLuminance += luminance;
           rightCount++;
+        } else {
+          edgeSum += luminance;
+          edgeCount++;
         }
       }
     }
@@ -488,22 +519,104 @@ export const analyzeLighting = (videoRef: RefObject<HTMLVideoElement> , analysis
     const avgRight = rightLuminance / rightCount;
     const leftRightDiff = Math.abs(avgLeft - avgRight);
 
+    const centerAvg = (avgLeft + avgRight) / 2;
+    const edgeAvg = edgeSum / edgeCount;
+
+    // Thresholds (0 – 255 scale)
+    const hasBacklight = edgeAvg - centerAvg > 50; // Background much brighter than subject
+
     // Thresholds tuned for ID / Driver's License compliance
     let isValid = false;
     let message = "Lighting is good. Hold still and capture.";
 
-    if (avgBrightness < 85) {
+    // check ighting uniformity, divide the video frame into a grid, calculate the average luminance for each cell using 
+    // an offscreen <canvas>, and measure the variance across the grid
+
+    // 
+    const gridSize = THRESHOLDS.GRID_SIZE;
+    const cellWidth = Math.floor(width / gridSize);
+    const cellHeight = Math.floor(height / gridSize);
+    const cellAverages: number[] = [];
+    const gridMatrix: number[][] = [];
+
+    // Calculate average luminance per grid cell
+    // Checking camera light uniformity is primarily used to detect uneven lighting, harsh shadows, and glare across the frame
+    // - Shadow Detection:
+    // - Glare / Hotspots
+    // - Backlighting: If the background is significantly brighter than the center region (the subject), the camera's auto-exposure will darken the subject into a silhouette.
+    for (let row = 0; row < gridSize; row++) {
+      const rowValues: number[] = [];
+      for (let col = 0; col < gridSize; col++) {
+        let cellLuminanceSum = 0;
+        let pixelCount = 0;
+
+        const startY = row * cellHeight;
+        const startX = col * cellWidth;
+
+        for (let y = startY; y < startY + cellHeight; y++) {
+          for (let x = startX; x < startX + cellWidth; x++) {
+            const idx = (y * width + x) * 4;
+            const r = imageData[idx];
+            const g = imageData[idx + 1];
+            const b = imageData[idx + 2];
+
+            // Rec. 709 relative luminance formula
+            const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            cellLuminanceSum += luminance;
+            pixelCount++;
+          }
+        }
+
+        const cellAvg = cellLuminanceSum / pixelCount;
+        cellAverages.push(cellAvg);
+        rowValues.push(Math.round(cellAvg));
+      }
+      gridMatrix.push(rowValues);
+    }
+
+    // Calculate overall mean and standard deviation across cells
+    const mean =
+      cellAverages.reduce((acc, val) => acc + val, 0) / cellAverages.length;
+    const variance =
+      cellAverages.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) /
+      cellAverages.length;
+    const stdDev = Math.sqrt(variance);
+      // Grid Standard Deviation (gridStd):• Ideal / Studio: < 10
+      // Acceptable (General KYC / Face Capture): < 18 to 25
+      // Uneven / Harsh Backlight or Side-Light: > 30  
+    const range = Math.max(...cellAverages) - Math.min(...cellAverages)
+      // Ideal / Studio: < 25
+      // Acceptable (General KYC / Face Capture): < 50 to 65
+      // Uneven / Strong Shadows or Glare: > 80
+
+    
+    // Coefficient of Variation (CV)
+    // A standard deviation of 15 is barely noticeable in a bright room (mean luma 200), cv: 0.075 or 7.5 percent,
+    // but creates heavy shadows in a dim room (mean luma 60), 0.25, or 25%
+    // Coefficient of Variation (CV) is generally better for evaluating grid light uniformity, especially when comparing different light levels, zones, or setups.
+    const cv = mean > 0 ? stdDev / mean : 1;
+    
+    if (avgBrightness < 85) { // 80
       message = "Too dark. Move to a brighter area or face a light source.";
-    } else if (avgBrightness > 205) { // or 210
+    } else if (avgBrightness > 205) { // or 210 or 190
       message = "Too bright. Reduce direct light behind or above you.";
       // message = "Too bright. Avoid direct harsh light behind or in front of you.";
     } else if (glareRatio > 0.08) { // or 0.045
       message = "Harsh glare detected. Avoid direct reflections.";
     } else if (leftRightDiff > 35) { //28
       message = "Uneven lighting. Ensure both sides of your face are evenly lit.";
+    }  else if (mean < THRESHOLDS.MIN_BRIGHTNESS) {
+      message = "TOO_DARK";
+    } else if (mean > THRESHOLDS.MAX_BRIGHTNESS) {
+      message = "TOO_BRIGHT";
+    } else if (cv > THRESHOLDS.MAX_CV || stdDev < 15 || range > 60) { // cv: <0.12, 0.12 - 0.20, mean_std <15 15-25, range: <40, 40-65
+      message = "UNEVEN_LIGHTING";
+    } else if (hasBacklight) {
+      message = "Has backlight";
     } else {
       isValid = true;
     }
+
 
     return({
       isValid,
