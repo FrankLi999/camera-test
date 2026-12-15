@@ -228,13 +228,13 @@ export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, vid
       gazing = `Center l: ${lookLeft.toFixed(2)}. r: ${lookRight.toFixed(2)}, u: ${lookUp.toFixed(2)} d: ${lookDown.toFixed(2)} v: ${derivation.toFixed(2)}  ✅`;
       if (openClose > 0.5) {
         gazing = "()Closed ❌";
-      } else if (derivation > derivation_threshold && lookLeft > 0.15) { //0/15
+      } else if (lookLeft > 0.15) { //0/15
         gazing = `>>Left ${lookLeft.toFixed(2)} ❌`
-      } else if (derivation > derivation_threshold && lookRight > 0.085) { //0.08
+      } else if (lookRight > 0.085) { //0.08
         gazing = `<<Right ${lookRight.toFixed(2)} ❌`
-      } else if (derivation > derivation_threshold && lookUp > 0.085) { //0.085
+      } else if (lookUp > 0.085) { //0.085
         gazing = `||Up  ${lookUp.toFixed(2)} ❌`
-      } else if (derivation > derivation_threshold &&  lookDown > 0.25) { 
+      } else if (lookDown > 0.25) { 
         gazing = `^^Down  ${lookDown.toFixed(2)} ❌`
       } else if (derivation > derivation_threshold) {
         gazing = `<>NotCenter  ${derivation.toFixed(2)} ❌`
