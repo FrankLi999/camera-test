@@ -192,16 +192,16 @@ const classifyPose = (pitch: number, yaw: number, roll: number): string => {
   const actions: string[] = [];
 
   // Note: Signs may invert depending on whether your video feed is mirrored
-  if (yaw > 15) actions.push("Turning Left");
-  else if (yaw < -15) actions.push("Turning Right");
+  if (yaw > 2) actions.push(`Turning Left ${yaw}`); // 15
+  else if (yaw < -2) actions.push(`Turning Right ${yaw}`);
 
-  if (pitch > 15) actions.push("Facing Down");
-  else if (pitch < -15) actions.push("Facing Up");
+  if (pitch > 4) actions.push(`Facing Down ${pitch}`); // 15
+  else if (pitch < -4) actions.push(`Facing Up ${pitch}`); // 15
 
-  if (roll > 15) actions.push("Tilting Right");
-  else if (roll < -15) actions.push("Tilting Left");
+  if (roll > 2) actions.push(`Tilting Right ${roll}`); // 15
+  else if (roll < -2) actions.push(`Tilting Left ${roll}`);
 
-  return actions.length > 0 ? `${actions.join(" + ")} ❌`: "Facing Straight✅";
+  return actions.length > 0 ? `${actions.join(" + ")} ❌`: `Facing Straight. r:${roll.toFixed(2)} y: ${yaw.toFixed(2)} p: ${pitch.toFixed(2)}✅`;
 }
 
 export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, video: HTMLVideoElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
@@ -222,18 +222,22 @@ export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, vid
       const lookUp = (val("eyeLookUpLeft") + val("eyeLookUpRight")) / 2;
       const lookDown = (val("eyeLookDownLeft") + val("eyeLookDownRight")) / 2;    
       const openClose =   (val("eyeBlinkLeft") + val("eyeBlinkRight")) / 2;   
+      const derivation = Math.sqrt((lookRight - lookLeft) * (lookRight - lookLeft) + (lookUp - lookDown) * (lookUp - lookDown));
+      const derivation_threshold = 0.15;
       if (openClose > 0.5) {
-        gazing = "Closed ❌";
-      } if (lookLeft > 0.15) {
-        gazing = "Left ❌"
-      } else if (lookRight > 0.085) { //0.08
-        gazing = "Right ❌"
-      } else if (lookUp > 0.15) { //0.085
-        gazing = "Up ❌"
-      } else if (lookDown > 0.025) {
-        gazing = "Down ❌"
+        gazing = "()Closed ❌";
+      } else if (derivation > derivation_threshold && lookLeft > 0.15) {
+        gazing = `>>Left ${lookLeft.toFixed(2)} ❌`
+      } else if (derivation > derivation_threshold && lookRight > 0.085) { //0.08
+        gazing = `<<Right ${lookRight.toFixed(2)} ❌`
+      } else if (derivation > derivation_threshold && lookUp > 0.15) { //0.085
+        gazing = `||Up  ${lookUp.toFixed(2)} ❌`
+      } else if (derivation > derivation_threshold &&  lookDown > 0.025) {
+        gazing = `^^Down  ${lookDown.toFixed(2)} ❌`
+      } else if (derivation > derivation_threshold) {
+        gazing = `<>NotCenter  ${derivation.toFixed(2)} ❌`
       }
-      console.log(`------ gazing: ${gazing}. l: ${lookLeft}. r: ${lookRight}. u: ${lookUp}. d: ${lookDown}`);
+      console.log(`------ gazing: ${gazing}. l: ${lookLeft}. r: ${lookRight}. u: ${lookUp}. d: ${lookDown} derivation: ${derivation}`);
       // if (Math.abs(horiz) > 0.25) setDirection(horiz > 0 ? "Left" : "Right");
       // else if (Math.abs(vert) > 0.25) setDirection(vert > 0 ? "Up" : "Down");
       // else setDirection("Center");
@@ -250,25 +254,25 @@ export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, vid
     const { pitch, yaw, roll, roll1, yaw1, pitch1 } = matrixToEuler(Array.from(matrix));
     const direction = classifyPose(pitch, yaw, roll);
     
-    let tilting = "✅";
+    let tilting = `${roll1.toFixed(2)} ✅`;
     // mirrow mode
     if (roll1 < -4) { // should be -2
-      tilting = "right ❌"
+      tilting = `right ${roll1.toFixed(2)} ❌`
     } else if (roll1 > 4) { //should be 2
-      tilting = "left ❌";
+      tilting = `left ${roll1.toFixed(2)} ❌`;
     }
-    let turning = "✅";
+    let turning = `${yaw1.toFixed(2)} ✅`;;
     if (yaw1 < -4) { // // should be -2
-      turning = "right ❌"
+      turning = `right ${yaw1.toFixed(2)}❌`
     } else if (yaw1 > 4) { //should be 2
-      turning = "left ❌";
+      turning = `left ${yaw1.toFixed(2)}❌`;
     }
 
-    let pitching = "✅";
+    let pitching = `${pitch1.toFixed(2)} ✅`;
     if (pitch1 < -6) {
-      pitching = "up ❌"
+      pitching = `up ${pitch1.toFixed(2)}❌`
     } else if (pitch1 > 6) {
-      pitching = "down❌";
+      pitching = `down ${pitch1.toFixed(2)}❌`;
     }
 
     // Number(pitch.toFixed(2))

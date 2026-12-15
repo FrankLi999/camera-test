@@ -98,14 +98,14 @@ const UseCamera = () => {
       const detectionResult = analysisFaceAndHandsAndShoulder(mediapipeStore.faceLandmarker, mediapipeStore.handLandmarker, mediapipeStore.poseLandmarker, video, canvas, ctx);
       if (detectionResult) {
         const { livenessResult, handResult, poseResult, isNotValid, elapsed } = detectionResult;        
-        const faceDetectionResult = `Face and Hand Detection Time: ${elapsed.toFixed(2)} ms. Liveness: ${livenessResult}. Hand: ${handResult}. Pose: ${poseResult}`;
+        const faceDetectionResult = `Face and Hand Detection Time: ${elapsed.toFixed(2)} ms. ${isNotValid ? "❌" : "✅"} Liveness: ${livenessResult}. Hand: ${handResult}. Pose: ${poseResult}`;
         setFaceDetectionResult(() => faceDetectionResult);
         if (isNotValid !== hasError) {
           setHasError(() => isNotValid);
         }
         if (!isNotValid) {
           consecutiveValidRef.current += 1;
-          if (consecutiveValidRef.current >= 2 && !countdownTimerRef.current) {
+          if (consecutiveValidRef.current >= 3 && !countdownTimerRef.current) {
             let secondsLeft = 3;
             setCountdown(secondsLeft);
 
@@ -114,7 +114,10 @@ const UseCamera = () => {
             if (secondsLeft > 0) {
               setCountdown(secondsLeft);
             } else {
-              capturePhoto();
+              const detectionResult = analysisFaceAndHandsAndShoulder(mediapipeStore.faceLandmarker, mediapipeStore.handLandmarker, mediapipeStore.poseLandmarker, video, canvas, ctx);
+              if (detectionResult && (!detectionResult.isNotValid)) {
+                capturePhoto();
+              }
             }
           }, 1000);
           } 
@@ -223,8 +226,9 @@ const UseCamera = () => {
           <LoadingIndicator />
         </div>
       )}
-      <p className={`${styles.instruction}`}>
-        Align your face inside the frame. Model loading time: {mediapipeStore.timeToLoadMediaPipe}
+      <p className={`${styles.instructionText} ${statusColorClass}`}>
+        {/* Align your face inside the frame. Model loading time: {mediapipeStore.timeToLoadMediaPipe} */}
+        {faceDetectionResult} 
       </p>
       <div className={styles.cameraWrapper}>
           <video
@@ -239,9 +243,9 @@ const UseCamera = () => {
           />
         {/* Dark overlay with transparent cutout */}
         <div className={styles.overlay}>          
-          <p className={`${styles.instructionText} ${statusColorClass}`}> 
+          {/* <p className={`${styles.instructionText} ${statusColorClass}`}> 
             {faceDetectionResult} 
-          </p>
+          </p> */}
           <div ref={frameRef} className={`${styles.frame} ${statusColorClass}`}>
              {/* Center Crosshair */}
             <div className={`${styles.crosshairVertical} ${statusColorClass}`}/>
