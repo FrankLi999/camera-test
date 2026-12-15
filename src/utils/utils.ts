@@ -17,6 +17,72 @@ export type FrameProcessingResult = {
   poseResult?: string;
 };
 
+// Highlighted expression-related blendshapes to display cleanly
+
+// there are no universal, one-size-fits-all thresholds for MediaPipe Face Landmarker blendshapes, 
+// though a 0.4 to 0.5 baseline is commonly used as a starting point for prominent expressions
+
+// Because the 52 ARKit-compatible blendshapes output continuous coefficients (0.0 to 1.0) designed primarily to drive 
+// 3D avatar morph targets rather than act as binary classifiers, optimal thresholds vary significantly by 
+// facial anatomy, camera angle, and lighting.
+
+// High Variance Across Subjects. According to Google's Blendshape V2 model card, high-activation expression 
+// items have a Mean Absolute Deviation (MAD) of ~0.20 across different subjects. A resting face for one user 
+// might sit at 0.15 for mouthSmile, while another user's full smile might peak at 0.55
+
+
+
+// Best Practices for Production
+
+// • Neutral Baseline Calibration. Capture a 1–2 second neutral warmup window at session start to record the user's resting scores, 
+//       then trigger expressions based on relative deltas (current_score - baseline_score > threshold) or min-max range normalization.
+// • Hysteresis (Dual Thresholds). Prevent rapid flickering at the boundary by using a higher threshold to enter a state (e.g., 
+//       score > 0.50 to trigger "smiling") and a lower threshold to exit it (e.g., score < 0.35 to return to "neutral").
+// • Lightweight Classifier Over Hard Rules. If you need to classify complex emotions (e.g., anger, disgust, fear) rather than 
+//       isolated mechanics like blinking, feed the 52-float vector into a small MLP, SVM, or logistic regression model trained on 
+//       labeled frames rather than chaining hardcoded thresholds.
+
+export const EXPRESSION_KEYS = new Set([
+  "mouthSmileLeft", //0.40-0.50, Combining with cheekSquintLeft/Right (> 0.25) helps distinguish genuine smiles from subtle lip movements.
+  "mouthSmileRight",
+  
+  "cheekSquintLeft",
+  "cheekSquintRight",
+
+  "mouthFrownLeft",
+  "mouthFrownRight",
+  "mouthPressLeft",
+  "mouthPressRight",
+
+  //moyth open/surprise
+  "jawOpen", //0.35 - 0.50, Lower thresholds (~0.20) catch normal speech; higher thresholds (> 0.50) isolate yawning or surprise.
+  "mouthPucker",
+  
+  // eyebrow raise
+  "browInnerUp",  //0.4 - 0.50, 0.50 Sensitive to head pitch (tilting the head down can artificially elevate brow scores).
+  "browOuterUpLeft",
+  "browOuterUpRight",
+
+  //frown/furrow
+  "browDownLeft", //0.35 - 0.45, Frequently co-occurs with eyeSquintLeft/Right in bright lighting.
+  "browDownRight",
+  
+  
+  "eyeBlinkLeft", //0.45 - 0.55, Often paired with a 2–3 frame duration check to avoid false positives from partial squints.
+  "eyeBlinkRight",
+
+  "eyeWideLeft",
+  "eyeWideRight",
+  "eyeSquintLeft",
+  "eyeSquintRight",
+
+  "cheekPuff",
+
+  
+  "noseSneerLeft",
+  "noseSneerRight"
+]);
+
 export const isMobileDevice = () => {
   if (typeof window === 'undefined') {
     return false;
@@ -191,6 +257,12 @@ const matrixToEuler = (m: number[]): { pitch: number; yaw: number; roll: number;
 const classifyPose = (pitch: number, yaw: number, roll: number): string => {
   const actions: string[] = [];
 
+  // There are no universal hardcoded thresholds in MediaPipe for facialTransformationMatrixes, because the 4x4 matrix 
+  // outputs continuous metric values rather than confidence scores. However, once you decompose the matrix into Euler 
+  // angles (Pitch, Yaw, Roll), standard industry thresholds apply depending on your specific use case
+
+  
+
   // Note: Signs may invert depending on whether your video feed is mirrored
   if (yaw > 2) actions.push(`Turning Left ${yaw}`); // 15
   else if (yaw < -2) actions.push(`Turning Right ${yaw}`);
@@ -225,6 +297,36 @@ export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, vid
       const openClose =   (val("eyeBlinkLeft") + val("eyeBlinkRight")) / 2;   
       const derivation = Math.sqrt((lookRight - lookLeft) * (lookRight - lookLeft) + (lookDown - lookUp) * (lookDown - lookUp));
       const derivation_threshold = 0.35; //0.15;
+
+      // There are no universal, hard-coded thresholds for MediaPipe's eye-gaze blendshapes, because the scores (0.0 to 1.0) 
+      // depend heavily on camera angle, lighting, distance, and individual eye anatomy.
+
+      // However, developers commonly use 0.4 to 0.5 as a starting baseline for deliberate directional glances, combined 
+      // with relative comparisons and temporal smoothing to prevent flickering
+
+      // 0.25 - 0.30: Resting noise floor; rarely hits exact 0.0 due to camera placement above/below eye level.
+
+      // Best practise:
+      // 1. Use Differential Scoring. Instead of checking if a single score crosses a fixed number, compute a net directional vector:
+      //     • horizontal_gaze = avg_look_right - avg_look_left
+      //     • vertical_gaze = avg_look_up - avg_look_down
+      //     • Trigger a direction when the net score exceeds a margin (e.g., > 0.35).
+
+      // 2. Gate Against Blinks. When eyeBlinkLeft or eyeBlinkRight rises above 0.4, the model's iris visibility drops and eyeLookDown* 
+      //       scores frequently spike falsely. Pause gaze evaluation during blinks.
+
+      // 3. Average Both Eyes. Always average the paired metrics (e.g., (eyeLookOutLeft + eyeLookInRight) / 2) rather than checking each 
+      // ```eye independently. Both eyes move together horizontally and vertically, so averaging cuts single-eye landmark jitter in half.
+
+      // 4. Account for Head Pose. Blendshapes measure eye rotation relative to the head, not the camera. If a user turns their 
+      //     head 30° left while looking straight at the webcam, eyeLookRight will spike. Combine blendshapes with 
+      //     facialTransformationMatrixes if you need screen-space gaze.
+
+      // 5. Apply Hysteresis & Smoothing. Use an Exponential Moving Average (EMA) over 3–5 frames and separate "enter" and "exit" thresholds 
+      //     (e.g., trigger ON at 0.50, trigger OFF when dropping below 0.35) to eliminate rapid flickering.
+
+
+
       gazing = `Center l: ${lookLeft.toFixed(2)}. r: ${lookRight.toFixed(2)}, u: ${lookUp.toFixed(2)} d: ${lookDown.toFixed(2)} v: ${derivation.toFixed(2)}  ✅`;
       if (openClose > 0.5) {
         gazing = "()Closed ❌";
