@@ -87,7 +87,7 @@ const UseCamera = () => {
       cropHeight
     );
 
-    // setCapturedImage(canvas.toDataURL("image/png"));
+    setCapturedImage(canvas.toDataURL("image/png"));
     resetCountdown();
     stopCameraRef.current?.();
   }, [resetCountdown]);
@@ -117,6 +117,8 @@ const UseCamera = () => {
               const detectionResult = analysisFaceAndHandsAndShoulder(mediapipeStore.faceLandmarker, mediapipeStore.handLandmarker, mediapipeStore.poseLandmarker, video, canvas, ctx);
               if (detectionResult && (!detectionResult.isNotValid)) {
                 capturePhoto();
+              } else {
+                resetCountdown();
               }
             }
           }, 1000);
@@ -212,9 +214,9 @@ const UseCamera = () => {
     setCapturedImage(null);
     resetCountdown();
     void startCamera();
-  }, [startCamera, resetCountdown, setCapturedImage]);;
+  }, [startCamera, resetCountdown, setCapturedImage]);
 
-  const statusColorClass = hasError ? styles.valid : styles.invalid;
+  const statusColorClass = hasError ?  styles.invalid : styles.valid;
 
   return (
     <main className={styles.container}>
