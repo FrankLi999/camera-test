@@ -1,3 +1,7 @@
+## Mediapipe sample app
+
+https://github.com/google-ai-edge/mediapipe-samples-web
+
 ## CPU mode
 
 ### iPhone 8
