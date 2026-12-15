@@ -223,7 +223,7 @@ export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, vid
       const lookUp = (val("eyeLookUpLeft") + val("eyeLookUpRight")) / 2;
       const lookDown = (val("eyeLookDownLeft") + val("eyeLookDownRight")) / 2;    
       const openClose =   (val("eyeBlinkLeft") + val("eyeBlinkRight")) / 2;   
-      const derivation = Math.sqrt((lookRight - lookLeft) * (lookRight - lookLeft) + (lookUp - lookDown) * (lookUp - lookDown));
+      const derivation = Math.sqrt((lookRight - lookLeft) * (lookRight - lookLeft) + (lookDown - lookUp) * (lookDown - lookUp));
       const derivation_threshold = 0.35; //0.15;
       gazing = `Center l: ${lookLeft.toFixed(2)}. r: ${lookRight.toFixed(2)}, u: ${lookUp.toFixed(2)} d: ${lookDown.toFixed(2)} v: ${derivation.toFixed(2)}  ✅`;
       if (openClose > 0.5) {

@@ -3,7 +3,7 @@
 module.exports = {
   schemaVersion: 1,
   wasmFile: "AzureAIVisionFace.wasm",
-  v0: 4539777,
+  v0: 4558918,
   v1: 31000,
-  v2: "5b5c1020660bbdfc54484ec9e0c45f47c7f6814564b6a501f44e3ab7820b74f6"
+  v2: "04ba83d23aba8d0bfad82c9c6b59b153917e2a8c5ab9b43fc185362fb1ba3f9b"
 };
