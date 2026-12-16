@@ -1,0 +1,92 @@
+.container {
+  max-width: 640px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font-family: system-ui, -apple-system, sans-serif;
+  text-align: center;
+}
+
+.title {
+  font-size: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.cameraWrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #111;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* Mirror preview */
+}
+
+.faceGuide {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44%;
+  height: 68%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 3px dashed rgba(255, 255, 255, 0.8);
+  pointer-events: none;
+  transition: border-color 0.2s ease;
+}
+
+.guideGood {
+  border-color: #22c55e;
+  border-style: solid;
+}
+
+.guideWarn {
+  border-color: #f59e0b;
+}
+
+.statusCard {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  transition: background-color 0.2s ease;
+}
+
+.statusMessage {
+  margin: 0 0 0.5rem 0;
+  font-weight: 600;
+}
+
+.metrics {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  font-size: 0.875rem;
+  opacity: 0.85;
+}
+
+.good {
+  background-color: #dcfce7;
+  border-color: #22c55e;
+  color: #14532d;
+}
+
+.too-dark,
+.too-bright,
+.uneven {
+  background-color: #fef3c7;
+  border-color: #f59e0b;
+  color: #78350f;
+}
+
+.errorBox {
+  padding: 1.5rem;
+  background-color: #fee2e2;
+  color: #991b1b;
+  border-radius: 8px;
+}

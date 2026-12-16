@@ -1,6 +1,7 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { loadGoogleMediapipe, MediapipeModelStatus } from '@/utils/utils';
 import { FaceLandmarker, HandLandmarker, PoseLandmarker } from '@mediapipe/tasks-vision';
+import { run } from 'node:test';
 
 export class MediapipeMobxStore {
   mediapipeStatus: MediapipeModelStatus = 'not_loaded';
@@ -28,13 +29,15 @@ export class MediapipeMobxStore {
         this.handLandmarker = handLandmarker;
         this.poseLandmarker = poseLandmarker;
         this.timeToLoadMediaPipe = elapsed;
-        this.mediapipeStatus = 'ready';
-        console.log('********************************Current time:', new Date().toLocaleTimeString(), '=== moboxStore.loadMediapipe. Model loaded', `elapsed: ${elapsed}`);
+        this.mediapipeStatus = 'ready';        
       });
+      console.log('********************************Current time:', new Date().toLocaleTimeString(), '=== moboxStore.loadMediapipe. Model loaded', `elapsed: ${elapsed}`);
     } catch (err) {
       runInAction(() => {
         console.log('********************************Current time:', new Date().toLocaleTimeString(), '=== moboxStore.loadMediapipe. Failed to load models.', err);
-        this.mediapipeStatus = 'error';
+        runInAction(() => {
+          this.mediapipeStatus = 'error';  
+        });
       });
     }
   }

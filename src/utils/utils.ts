@@ -5,7 +5,7 @@ import {
   GOOGLE_MEDIAPIPE_POSE_LANDMARKER_URL,
   GOOGLE_MEDIAPIPE_WASM_BASE_URL,
 } from './Constants';
-import { FaceLandmarker, HandLandmarker, FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision';
+import { FaceLandmarker, HandLandmarker, FilesetResolver, PoseLandmarker, FaceLandmarkerResult, HandLandmarkerResult, PoseLandmarkerResult } from '@mediapipe/tasks-vision';
 import { RefObject } from 'react';
 export type CAMERA_FACING_MODEL = 'user' | 'environment';
 export type MediapipeModelStatus = 'not_loaded' | 'loading' | 'ready' | 'error';
@@ -16,7 +16,7 @@ export type FrameProcessingResult = {
   handResult: string | null;
   poseResult?: string;
 };
-
+export type RunningMode = 'IMAGE' | 'VIDEO';
 // Highlighted expression-related blendshapes to display cleanly
 
 // there are no universal, one-size-fits-all thresholds for MediaPipe Face Landmarker blendshapes, 
@@ -130,7 +130,7 @@ export const getVideoConstraints = (facingMode: CAMERA_FACING_MODEL): MediaStrea
   };
 };
 
-export const loadGoogleMediapipe = async () => {
+export const loadGoogleMediapipe = async (runningMode: RunningMode = "VIDEO") => {
   const startModelLoadingTime = performance.now();
   const moduleWindow = window as Window & { Module?: unknown };
   const savedModule = moduleWindow.Module;
@@ -168,7 +168,7 @@ export const loadGoogleMediapipe = async () => {
             // delegate: "GPU",
             delegate: isIPhone() ? 'CPU' : "GPU",
         },
-        runningMode: "VIDEO",
+        runningMode: runningMode,
         outputFaceBlendshapes: true,
         outputFacialTransformationMatrixes: true,
         numFaces: 1
@@ -180,7 +180,7 @@ export const loadGoogleMediapipe = async () => {
             // delegate: "GPU",
             delegate: isIPhone() ? 'CPU' : "GPU",
         },
-        runningMode: "VIDEO", // Use "VIDEO" for video files or webcam loops
+        runningMode: runningMode, // Use "VIDEO" for video files or webcam loops
 
         numHands: 2,
     });
@@ -191,7 +191,7 @@ export const loadGoogleMediapipe = async () => {
           // delegate: "GPU",
           delegate: isIPhone() ? 'CPU' : "GPU",
         },
-        runningMode: "VIDEO",
+        runningMode: runningMode,
         numPoses: 1,
       });
 
@@ -278,8 +278,11 @@ const classifyPose = (pitch: number, yaw: number, roll: number): string => {
 
 export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, video: HTMLVideoElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
   if (!faceLandmarker) { return null;}
-  const results = faceLandmarker.detectForVideo(video, performance.now());
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  return checkFaceResult(faceLandmarker.detectForVideo(video, performance.now()));
+}
+
+export const checkFaceResult = (results: FaceLandmarkerResult | null | undefined) => {
+  if (!results) { return null;}
   if (results?.faceLandmarks.length === 1) {
     // --- ANTI-SPOOFING LOGIC ---
     // Analyze depth: Real faces have variance in z-axis, 2D photos do not.
@@ -396,22 +399,25 @@ export const checkFace = (faceLandmarker: FaceLandmarker | null | undefined, vid
 
 export const handDetected = (handLandmarker: HandLandmarker | null | undefined, video: HTMLVideoElement) => {
   if (!handLandmarker) { return null;}
-  const results = handLandmarker.detectForVideo(video, performance.now());
+  return handDetectedResult(handLandmarker.detectForVideo(video, performance.now()));
+}
+
+export const handDetectedResult = (results: HandLandmarkerResult| null | undefined) => {
+  if (!results) { return null;}
   const count = results.landmarks.length;
   if (count > 0) {
     // Example: log the 21 normalized 3D landmarks for the first detected hand
     // console.log("Hand 0 Landmarks:", results.landmarks[0]);
     // console.log("Handedness:", results.handedness[0]);
     return `Hand Detected ❌. Count: ${count}`;
-} else {
+  } else {
     // console.log('handDetected: No Hands Detected');
     return 'No Hands Detected ✅'
   }
 }
 
-export const checkShoulder = (poseLandmarker: PoseLandmarker | null | undefined, video: HTMLVideoElement) => {
-  if (!poseLandmarker) { return null;}
-  const result = poseLandmarker.detectForVideo(video, performance.now());
+export const checkShoulderResult = (result: PoseLandmarkerResult | null | undefined) => {
+  if (!result) { return null;}
   // worldLandmarks are for 3d images
   console.log(`>>>>>>poseLandmarker >>l:>>>${result.landmarks.length}. w: ${result.worldLandmarks.length} `)
   if (result.landmarks.length === 1 && result.worldLandmarks.length === 1) {
@@ -480,6 +486,11 @@ export const checkShoulder = (poseLandmarker: PoseLandmarker | null | undefined,
   }
 }
 
+export const checkShoulder = (poseLandmarker: PoseLandmarker | null | undefined, video: HTMLVideoElement) => {
+  if (!poseLandmarker) { return null;}
+  return checkShoulderResult(poseLandmarker.detectForVideo(video, performance.now()));
+}
+
 
 export const analysisFaceAndHands = (faceLandmarker: FaceLandmarker | null | undefined, handLandmarker: HandLandmarker | null | undefined,video: HTMLVideoElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): FrameProcessingResult => {
   if (!handLandmarker || !faceLandmarker) { return {isNotValid: true, elapsed: 0, livenessResult: null, handResult: null};}
@@ -501,6 +512,20 @@ export const analysisFaceAndHandsAndShoulder = (faceLandmarker: FaceLandmarker |
   // console.log('Current time:', new Date().toLocaleTimeString(), `Liveness Result: ${livenessResult}`);
   const handResult = handDetected(handLandmarker, video);
   const poseResult = checkShoulder(poseLandmarker, video) as string;
+  const endLoopTime = performance.now();
+  const elapsed = (endLoopTime - startLoopTime) / 1000;
+  const isNotValid = livenessResult?.includes('❌')  || handResult?.includes('❌') as boolean;
+  console.log('*****************************Current time:', new Date().toLocaleTimeString(), `Time Spent to run three models: ${elapsed.toFixed(2)} ms. Hand Result: ${handResult}`);
+  return { livenessResult, handResult, poseResult, isNotValid, elapsed };
+}
+
+export const analysisFaceAndHandsAndShoulderResult = (faceLandmarkerResult: FaceLandmarkerResult | null | undefined, handLandmarkerResult: HandLandmarkerResult| null | undefined, poseLandmarkerResult: PoseLandmarkerResult | null | undefined): FrameProcessingResult => {
+  if (!handLandmarkerResult || !faceLandmarkerResult) { return {isNotValid: true, elapsed: 0, livenessResult: null, handResult: null};}
+  const startLoopTime = performance.now();
+  const livenessResult = checkFaceResult(faceLandmarkerResult);
+  // console.log('Current time:', new Date().toLocaleTimeString(), `Liveness Result: ${livenessResult}`);
+  const handResult = handDetectedResult(handLandmarkerResult);
+  const poseResult = checkShoulderResult(poseLandmarkerResult) as string;
   const endLoopTime = performance.now();
   const elapsed = (endLoopTime - startLoopTime) / 1000;
   const isNotValid = livenessResult?.includes('❌')  || handResult?.includes('❌') as boolean;

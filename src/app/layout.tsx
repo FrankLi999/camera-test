@@ -1,3 +1,4 @@
+import { PublicEnvScript } from 'next-runtime-env';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
@@ -20,6 +21,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <PublicEnvScript />
+      </head>
       <body>{children}</body>
     </html>
   );
