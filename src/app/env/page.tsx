@@ -8,6 +8,7 @@ export default function EnvTestPage() {
   const NEXT_PUBLIC_C = env('NEXT_PUBLIC_C');
   const NEXT_PUBLIC_D = env('NEXT_PUBLIC_D');
   const NEXT_PUBLIC_E = env('NEXT_PUBLIC_E');
+  const NEXT_PUBLIC_F = env('NEXT_PUBLIC_F');
   return (
     <main>
       <p>NEXT_PUBLIC_A: {NEXT_PUBLIC_A}</p>
@@ -15,6 +16,7 @@ export default function EnvTestPage() {
       <p>NEXT_PUBLIC_C: {NEXT_PUBLIC_C}</p>
       <p>NEXT_PUBLIC_D: {NEXT_PUBLIC_D}</p>
       <p>NEXT_PUBLIC_E: {NEXT_PUBLIC_E}</p>
+      <p>NEXT_PUBLIC_F: {NEXT_PUBLIC_F}</p>
     </main>
   );
 }
