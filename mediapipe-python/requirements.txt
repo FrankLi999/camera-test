@@ -1,0 +1,8 @@
+sentence-transformers==6.3.0
+transformers==5.27.1
+pillow==13.0.0
+torch==2.15.0
+
+litert-lm-api==0.20.1
+numpy==2.5.5
+mediapipe=1.4.0
